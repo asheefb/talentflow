@@ -1,4 +1,4 @@
-package com.asheef.talentflow.common.dto;
+package com.asheef.talentflow.modules.staffing.dto;
 
 import jakarta.validation.constraints.NotNull;
 import lombok.Data;

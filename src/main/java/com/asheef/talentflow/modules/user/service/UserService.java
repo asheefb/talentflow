@@ -2,7 +2,7 @@ package com.asheef.talentflow.modules.user.service;
 
 import com.asheef.talentflow.entity.StaffingCodeDetails;
 import com.asheef.talentflow.entity.User;
-import com.asheef.talentflow.common.dto.UserActivateDto;
+import com.asheef.talentflow.modules.user.dto.UserActivateDto;
 
 public interface UserService {
     void createUser(StaffingCodeDetails staffingCodeDetails);

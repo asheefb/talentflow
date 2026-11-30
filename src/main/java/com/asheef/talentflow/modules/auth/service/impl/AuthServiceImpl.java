@@ -1,7 +1,7 @@
 package com.asheef.talentflow.modules.auth.service.impl;
 
-import com.asheef.talentflow.common.dto.RegisterRequest;
-import com.asheef.talentflow.common.dto.UserResponse;
+import com.asheef.talentflow.modules.auth.dto.RegisterRequest;
+import com.asheef.talentflow.modules.auth.dto.UserResponse;
 import com.asheef.talentflow.common.constants.ChildModules;
 import com.asheef.talentflow.common.constants.Constant;
 import com.asheef.talentflow.common.constants.ControlModules;
@@ -10,7 +10,7 @@ import com.asheef.talentflow.entity.MobileCountryCodes;
 import com.asheef.talentflow.entity.User;
 import com.asheef.talentflow.common.repo.CommonModulesRepository;
 import com.asheef.talentflow.common.repo.MobileCountryCodesRepository;
-import com.asheef.talentflow.common.repo.UserRepository;
+import com.asheef.talentflow.modules.user.repository.UserRepository;
 import com.asheef.talentflow.modules.auth.service.AuthService;
 import jakarta.transaction.Transactional;
 import org.springframework.security.crypto.password.PasswordEncoder;

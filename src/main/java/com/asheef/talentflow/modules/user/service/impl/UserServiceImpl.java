@@ -6,9 +6,9 @@ import com.asheef.talentflow.common.constants.ControlModules;
 import com.asheef.talentflow.entity.CommonModules;
 import com.asheef.talentflow.entity.StaffingCodeDetails;
 import com.asheef.talentflow.entity.User;
-import com.asheef.talentflow.common.dto.UserActivateDto;
+import com.asheef.talentflow.modules.user.dto.UserActivateDto;
 import com.asheef.talentflow.common.repo.CommonModulesRepository;
-import com.asheef.talentflow.common.repo.UserRepository;
+import com.asheef.talentflow.modules.user.repository.UserRepository;
 import com.asheef.talentflow.modules.user.service.UserService;
 
 import jakarta.transaction.Transactional;

@@ -1,7 +1,7 @@
 package com.asheef.talentflow.modules.staffing.service;
 
-import com.asheef.talentflow.common.dto.StaffingCodeDto;
-import com.asheef.talentflow.common.dto.StaffingCodeUpdateDto;
+import com.asheef.talentflow.modules.staffing.dto.StaffingCodeDto;
+import com.asheef.talentflow.modules.staffing.dto.StaffingCodeUpdateDto;
 
 public interface StaffingCodeService {
 

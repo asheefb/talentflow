@@ -1,4 +1,4 @@
-package com.asheef.talentflow.common.repo;
+package com.asheef.talentflow.modules.user.repository;
 
 import com.asheef.talentflow.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;

@@ -1,7 +1,7 @@
 package com.asheef.talentflow.modules.auth.controller;
 
-import com.asheef.talentflow.common.dto.RegisterRequest;
-import com.asheef.talentflow.common.dto.UserResponse;
+import com.asheef.talentflow.modules.auth.dto.RegisterRequest;
+import com.asheef.talentflow.modules.auth.dto.UserResponse;
 import com.asheef.talentflow.common.api.ApiResponse;
 import com.asheef.talentflow.modules.auth.service.AuthService;
 import jakarta.validation.Valid;

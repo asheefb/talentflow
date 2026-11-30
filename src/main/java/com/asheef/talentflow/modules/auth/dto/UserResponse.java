@@ -1,4 +1,4 @@
-package com.asheef.talentflow.common.dto;
+package com.asheef.talentflow.modules.auth.dto;
 
 import com.asheef.talentflow.entity.User;
 

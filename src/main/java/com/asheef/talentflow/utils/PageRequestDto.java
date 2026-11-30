@@ -1,4 +1,4 @@
-package com.asheef.talentflow.common.dto;
+package com.asheef.talentflow.utils;
 
 import jakarta.validation.constraints.Max;
 import jakarta.validation.constraints.Min;

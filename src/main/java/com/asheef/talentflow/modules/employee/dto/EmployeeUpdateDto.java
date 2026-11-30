@@ -1,4 +1,4 @@
-package com.asheef.talentflow.common.dto;
+package com.asheef.talentflow.modules.employee.dto;
 
 import lombok.Data;
 

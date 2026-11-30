@@ -1,17 +1,14 @@
 package com.asheef.talentflow.modules.staffing.controller;
 
 import com.asheef.talentflow.common.api.ApiResponse;
-import com.asheef.talentflow.common.dto.StaffingCodeDto;
-import com.asheef.talentflow.common.dto.StaffingCodeListDto;
-import com.asheef.talentflow.common.dto.StaffingCodeToEmployeeDto;
-import com.asheef.talentflow.common.dto.StaffingCodeUpdateDto;
+import com.asheef.talentflow.modules.staffing.dto.StaffingCodeDto;
+import com.asheef.talentflow.modules.staffing.dto.StaffingCodeListDto;
+import com.asheef.talentflow.modules.staffing.dto.StaffingCodeToEmployeeDto;
+import com.asheef.talentflow.modules.staffing.dto.StaffingCodeUpdateDto;
 import com.asheef.talentflow.modules.staffing.service.StaffingCodeService;
-import com.asheef.talentflow.utils.ResponseDto;
 
 import jakarta.validation.Valid;
 
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController

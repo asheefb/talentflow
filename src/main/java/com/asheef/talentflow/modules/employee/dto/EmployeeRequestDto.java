@@ -1,5 +1,5 @@
 
-package com.asheef.talentflow.common.dto;
+package com.asheef.talentflow.modules.employee.dto;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotNull;

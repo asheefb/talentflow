@@ -1,16 +1,14 @@
 package com.asheef.talentflow.modules.employee.controller;
 
 import com.asheef.talentflow.common.api.ApiResponse;
-import com.asheef.talentflow.common.dto.EmployeeListRequestDto;
-import com.asheef.talentflow.common.dto.EmployeeRequestDto;
-import com.asheef.talentflow.common.dto.EmployeeUpdateDto;
+import com.asheef.talentflow.modules.employee.dto.EmployeeListRequestDto;
+import com.asheef.talentflow.modules.employee.dto.EmployeeRequestDto;
+import com.asheef.talentflow.modules.employee.dto.EmployeeUpdateDto;
 import com.asheef.talentflow.common.response.EmployeeResponseDto;
 import com.asheef.talentflow.common.response.PageResponse;
 import com.asheef.talentflow.modules.employee.service.EmployeeService;
 import jakarta.validation.Valid;
 import org.springframework.data.domain.Page;
-import org.springframework.http.HttpStatus;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
