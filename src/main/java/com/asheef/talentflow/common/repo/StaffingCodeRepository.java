@@ -1,4 +1,4 @@
-package com.asheef.talentflow.repo;
+package com.asheef.talentflow.common.repo;
 
 import com.asheef.talentflow.entity.StaffingCodeDetails;
 import org.springframework.data.jpa.repository.JpaRepository;

@@ -24,54 +24,53 @@ public class EmployeeController {
     }
 
     @PostMapping
-    public ResponseEntity<ApiResponse<String>> onboardEmployee(@Valid @RequestBody EmployeeRequestDto employee) {
+    public ApiResponse<String> onboardEmployee(@Valid @RequestBody EmployeeRequestDto employee) {
 
         String msg = employeeService.onboardEmployee(employee);
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(ApiResponse.ok(msg));
+        return ApiResponse.ok(msg);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ApiResponse<EmployeeResponseDto>> getEmployeeById(@PathVariable Integer id) {
+    public ApiResponse<EmployeeResponseDto> getEmployeeById(@PathVariable Integer id) {
 
         EmployeeResponseDto employee = employeeService.getEmployeeById(id);
-        return ResponseEntity.ok(ApiResponse.ok(employee));
+        return ApiResponse.ok(employee);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ApiResponse<String>> updateEmployee(@PathVariable Integer id, @Valid @RequestBody EmployeeUpdateDto employee) {
+    public ApiResponse<String> updateEmployee(@PathVariable Integer id, @Valid @RequestBody EmployeeUpdateDto employee) {
 
         String msg = employeeService.updateEmployee(id, employee);
-        return ResponseEntity.ok(ApiResponse.ok(msg));
+        return ApiResponse.ok(msg);
     }
 
     @PatchMapping("/{id}/status")
-    public ResponseEntity<ApiResponse<String>> updateEmployeeStatus(@PathVariable Integer id, @RequestParam Integer status) {
+    public ApiResponse<String> updateEmployeeStatus(@PathVariable Integer id, @RequestParam Integer status) {
 
         String msg = employeeService.updateEmployeeStatus(id, status);
-        return ResponseEntity.ok(ApiResponse.ok(msg));
+        return ApiResponse.ok(msg);
     }
 
     @PatchMapping("/{id}/link-user")
-    public ResponseEntity<ApiResponse<String>> linkUserToEmployee(@PathVariable Integer id, @RequestParam Integer userId) {
+    public ApiResponse<String> linkUserToEmployee(@PathVariable Integer id, @RequestParam Integer userId) {
 
         String msg = employeeService.linkUserToEmployee(id, userId);
-        return ResponseEntity.ok(ApiResponse.ok(msg));
+        return ApiResponse.ok(msg);
     }
 
     @PatchMapping("/{id}/unlink-user")
-    public ResponseEntity<ApiResponse<String>> unlinkUserFromEmployee(@PathVariable Integer id) {
+    public ApiResponse<String> unlinkUserFromEmployee(@PathVariable Integer id) {
 
         String msg = employeeService.unlinkUserFromEmployee(id);
-        return ResponseEntity.ok(ApiResponse.ok(msg));
+        return ApiResponse.ok(msg);
     }
 
     @GetMapping
-    public ResponseEntity<ApiResponse<PageResponse<EmployeeResponseDto>>> getAllEmployees(@ModelAttribute EmployeeListRequestDto employeeListRequestDto) {
+    public ApiResponse<PageResponse<EmployeeResponseDto>> getAllEmployees(@ModelAttribute EmployeeListRequestDto employeeListRequestDto) {
 
         Page<EmployeeResponseDto> page = employeeService.getAllEmployees(employeeListRequestDto);
         PageResponse<EmployeeResponseDto> pageResponse = PageResponse.from(page);
 
-        return ResponseEntity.ok(ApiResponse.ok(pageResponse));
+        return ApiResponse.ok(pageResponse);
     }
 }

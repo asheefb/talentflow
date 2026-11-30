@@ -1,5 +1,6 @@
 package com.asheef.talentflow.modules.staffing.controller;
 
+import com.asheef.talentflow.common.api.ApiResponse;
 import com.asheef.talentflow.common.dto.StaffingCodeDto;
 import com.asheef.talentflow.common.dto.StaffingCodeListDto;
 import com.asheef.talentflow.common.dto.StaffingCodeToEmployeeDto;
@@ -24,51 +25,44 @@ public class StaffingCodeController {
     }
 
     @PostMapping
-    public ResponseEntity<ResponseDto> createStaffingCode(@RequestBody @Valid StaffingCodeDto staffingCodeDto) {
+    public ApiResponse<String> createStaffingCode(@RequestBody @Valid StaffingCodeDto staffingCodeDto) {
 
         String msg = staffingCodeService.createStaffingCode(staffingCodeDto);
-        return ResponseEntity.status(HttpStatus.CREATED)
-                .body(new ResponseDto(Boolean.TRUE, HttpStatus.CREATED.value(), msg));
+        return ApiResponse.ok(msg);
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<ResponseDto> updateStaffingCode(@PathVariable String id, @RequestBody StaffingCodeUpdateDto staffingCodeDto) {
+    public ApiResponse<String> updateStaffingCode(@PathVariable String id, @RequestBody StaffingCodeUpdateDto staffingCodeDto) {
         String msg = staffingCodeService.updateStaffingCode(Integer.valueOf(id), staffingCodeDto);
-        return ResponseEntity.
-                ok(new ResponseDto(Boolean.TRUE, HttpStatus.OK.value(), msg));
+        return ApiResponse.ok(msg);
     }
 
     @PatchMapping("/activate-inactivate/{id}")
-    public ResponseEntity<ResponseDto> activateInactivateStaffingCode(@PathVariable String id, @RequestParam("isActive") String isActive) {
+    public ApiResponse<String> activateInactivateStaffingCode(@PathVariable String id, @RequestParam("isActive") String isActive) {
         String msg = staffingCodeService.activateInactivateStaffingCode(Integer.valueOf(id), isActive);
-        return ResponseEntity.
-                ok(new ResponseDto(Boolean.TRUE, HttpStatus.OK.value(), msg));
+        return ApiResponse.ok(msg);
     }
 
     @PatchMapping("/approve/{id}")
-    public ResponseEntity<ResponseDto> approveStaffingCode(@PathVariable String id, @RequestParam("status") String status) {
+    public ApiResponse<String> approveStaffingCode(@PathVariable String id, @RequestParam("status") String status) {
         String msg = staffingCodeService.approveStaffingCode(Integer.valueOf(id), status);
-        return ResponseEntity.
-                ok(new ResponseDto(Boolean.TRUE, HttpStatus.OK.value(), msg));
+        return ApiResponse.ok(msg);
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<ResponseDto> getStaffingCodeById(@PathVariable String id) {
-        
-        return ResponseEntity.
-                ok(new ResponseDto(Boolean.TRUE, HttpStatus.OK.value(), "msg"));
+    public ApiResponse<String> getStaffingCodeById(@PathVariable String id) {
+
+        return ApiResponse.ok("msg");
     }
 
     @GetMapping
-    public ResponseEntity<ResponseDto> getAllStaffingCodes(@ModelAttribute StaffingCodeListDto staffingCodeListDto) {
-        return ResponseEntity.
-                ok(new ResponseDto(Boolean.TRUE, HttpStatus.OK.value(), "msg"));
+    public ApiResponse<String> getAllStaffingCodes(@ModelAttribute StaffingCodeListDto staffingCodeListDto) {
+        return ApiResponse.ok("msg");
     }
 
     @PostMapping("/map-to-employee")
-    public ResponseEntity<ResponseDto> mapStaffingCodeToEmployee(@RequestBody @Valid StaffingCodeToEmployeeDto dto) {
+    public ApiResponse<String> mapStaffingCodeToEmployee(@RequestBody @Valid StaffingCodeToEmployeeDto dto) {
         String msg = staffingCodeService.mapStaffingCodeToEmployee(dto.getStaffingCodeId(), dto.getEmployeeId());
-        return ResponseEntity.
-                ok(new ResponseDto(Boolean.TRUE, HttpStatus.OK.value(), msg));
+        return ApiResponse.ok(msg);
     }
 }

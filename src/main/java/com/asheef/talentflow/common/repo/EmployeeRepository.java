@@ -1,4 +1,4 @@
-package com.asheef.talentflow.repo;
+package com.asheef.talentflow.common.repo;
 
 import com.asheef.talentflow.entity.Employee;
 import com.asheef.talentflow.common.response.EmployeeResponseProjection;
