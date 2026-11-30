@@ -1,5 +1,6 @@
 package com.asheef.talentflow.modules.user.controller;
 
+import com.asheef.talentflow.common.api.ApiResponse;
 import com.asheef.talentflow.common.dto.UserActivateDto;
 import com.asheef.talentflow.modules.user.service.UserService;
 import com.asheef.talentflow.utils.ResponseDto;
@@ -19,11 +20,10 @@ public class UserController {
     }
 
     @PatchMapping("/activate-login/{userId}")
-    public ResponseEntity<ResponseDto> activateUserLogin(@PathVariable Integer userId, @Valid @RequestBody UserActivateDto userActivateDto) {
+    public ApiResponse<String> activateUserLogin(@PathVariable Integer userId, @Valid @RequestBody UserActivateDto userActivateDto) {
 
         String msg = userService.activateUserLogin(userId, userActivateDto);
-        return ResponseEntity.
-                ok(new ResponseDto(Boolean.TRUE, HttpStatus.OK.value(), msg));
+        return ApiResponse.ok(msg);
     }
 
 }
