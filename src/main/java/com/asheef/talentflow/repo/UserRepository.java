@@ -1,0 +1,17 @@
+package com.asheef.talentflow.repo;
+
+import com.asheef.talentflow.entity.User;
+import org.springframework.data.jpa.repository.JpaRepository;
+import org.springframework.stereotype.Repository;
+
+import java.util.Optional;
+
+@Repository
+public interface UserRepository extends JpaRepository<User, Integer> {
+
+    Optional<User> findByLogin(String login);
+
+    Optional<User> findByEmail(String email);
+
+    Optional<User> findByType_ModuleCodeAndReferenceId(String moduleCode, Integer referenceId);
+}
