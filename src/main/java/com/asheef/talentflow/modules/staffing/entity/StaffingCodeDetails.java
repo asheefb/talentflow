@@ -1,5 +1,7 @@
-package com.asheef.talentflow.entity;
+package com.asheef.talentflow.modules.staffing.entity;
 
+import com.asheef.talentflow.entity.HrmModules;
+import com.asheef.talentflow.modules.user.entity.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

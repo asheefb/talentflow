@@ -1,5 +1,6 @@
 package com.asheef.talentflow.entity;
 
+import com.asheef.talentflow.modules.user.entity.User;
 import jakarta.persistence.*;
 import lombok.Getter;
 import lombok.NoArgsConstructor;

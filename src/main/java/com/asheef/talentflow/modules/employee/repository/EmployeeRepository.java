@@ -1,6 +1,6 @@
 package com.asheef.talentflow.modules.employee.repository;
 
-import com.asheef.talentflow.entity.Employee;
+import com.asheef.talentflow.modules.employee.entity.Employee;
 import com.asheef.talentflow.common.response.EmployeeResponseProjection;
 import org.springframework.data.domain.Page;
 import org.springframework.data.domain.Pageable;

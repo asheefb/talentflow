@@ -1,5 +1,5 @@
 
-package com.asheef.talentflow.entity;
+package com.asheef.talentflow.modules.employee.entity;
 
 import jakarta.persistence.*;
 import lombok.*;

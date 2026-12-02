@@ -7,7 +7,7 @@ import com.asheef.talentflow.common.constants.Constant;
 import com.asheef.talentflow.common.constants.ControlModules;
 import com.asheef.talentflow.entity.CommonModules;
 import com.asheef.talentflow.entity.MobileCountryCodes;
-import com.asheef.talentflow.entity.User;
+import com.asheef.talentflow.modules.user.entity.User;
 import com.asheef.talentflow.common.repo.CommonModulesRepository;
 import com.asheef.talentflow.common.repo.MobileCountryCodesRepository;
 import com.asheef.talentflow.modules.user.repository.UserRepository;
