@@ -6,9 +6,11 @@ import com.asheef.talentflow.modules.verification.repository.OtpVerificationRepo
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.security.SecureRandom;
 import java.time.LocalDateTime;
+import java.util.Optional;
 
 @Service
 public class OtpVerificationService {
@@ -45,15 +47,29 @@ public class OtpVerificationService {
         return otp.toString();
     }
 
+    @Transactional(rollbackFor = Exception.class)
     private void saveOtp(String otp, String identifier, OtpPurpose purpose) {
-        String otpHash = passwordEncoder.encode(otp);
+
         LocalDateTime now = LocalDateTime.now();
+
+        Optional<OtpVerification> topOtp = otpVerificationRepository
+                        .findTopByIdentifierAndPurposeOrderByCreatedAtDesc(identifier, purpose);
+
+        if (topOtp.isPresent()) {
+            OtpVerification oldOtp = topOtp.get();
+
+            if (!oldOtp.isUsed() && oldOtp.getExpiresAt().isAfter(now)) {
+                oldOtp.setExpiresAt(now);
+            }
+        }
+
+        String otpHash = passwordEncoder.encode(otp);
 
         LocalDateTime expiresAt = now.plusSeconds(expirySeconds);
         LocalDateTime resendAvailableAt = now.plusSeconds(resendCooldownSeconds);
+
         OtpVerification otpVerification = new OtpVerification(
-                identifier, otpHash, purpose, resendAvailableAt, expiresAt
-        );
+                identifier, otpHash, purpose, resendAvailableAt, expiresAt);
 
         otpVerificationRepository.save(otpVerification);
     }
