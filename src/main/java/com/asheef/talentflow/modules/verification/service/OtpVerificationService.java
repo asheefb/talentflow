@@ -107,6 +107,9 @@ public class OtpVerificationService {
             otpVerification.setAttempts(otpVerification.getAttempts() + 1);
             throw new InvalidOtpException("Invalid OTP");
         }
+
+        otpVerification.setUsed(true);
+        otpVerification.setVerifiedAt(now);
     }
 
 }
