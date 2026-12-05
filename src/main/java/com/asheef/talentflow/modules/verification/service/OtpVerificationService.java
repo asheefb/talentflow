@@ -53,15 +53,19 @@ public class OtpVerificationService {
         LocalDateTime now = LocalDateTime.now();
 
         Optional<OtpVerification> topOtp = otpVerificationRepository
-                        .findTopByIdentifierAndPurposeOrderByCreatedAtDesc(identifier, purpose);
+                .findTopByIdentifierAndPurposeOrderByCreatedAtDesc(identifier, purpose);
 
-        if (topOtp.isPresent()) {
-            OtpVerification oldOtp = topOtp.get();
+        topOtp.ifPresent(oldOtp -> {
+
+            if (oldOtp.getResendAvailableAt() != null &&
+                    oldOtp.getResendAvailableAt().isAfter(now)) {
+                throw new RuntimeException("Please wait before requesting another OTP");
+            }
 
             if (!oldOtp.isUsed() && oldOtp.getExpiresAt().isAfter(now)) {
                 oldOtp.setExpiresAt(now);
             }
-        }
+        });
 
         String otpHash = passwordEncoder.encode(otp);
 
@@ -73,5 +77,6 @@ public class OtpVerificationService {
 
         otpVerificationRepository.save(otpVerification);
     }
+
 
 }
