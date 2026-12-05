@@ -78,5 +78,19 @@ public class OtpVerificationService {
         otpVerificationRepository.save(otpVerification);
     }
 
+    public void verifyOtp(String identifier, String submittedOtp, OtpPurpose purpose) {
+
+        OtpVerification otpVerification = otpVerificationRepository
+                .findTopByIdentifierAndPurposeOrderByCreatedAtDesc(identifier, purpose)
+                .orElseThrow(() -> new RuntimeException("No active OTP found. Please request a new OTP."));
+
+        LocalDateTime now = LocalDateTime.now();
+
+        if (!passwordEncoder.matches(submittedOtp, otpVerification.getOtpHash()) ||
+                otpVerification.isUsed() ||
+                !otpVerification.getExpiresAt().isAfter(now)) {
+            throw new RuntimeException("Invalid OTP");
+        }
+    }
 
 }
