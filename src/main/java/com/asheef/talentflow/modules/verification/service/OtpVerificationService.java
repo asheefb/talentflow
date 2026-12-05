@@ -1,5 +1,6 @@
 package com.asheef.talentflow.modules.verification.service;
 
+import com.asheef.talentflow.common.exception.InvalidOtpException;
 import com.asheef.talentflow.modules.verification.entity.OtpVerification;
 import com.asheef.talentflow.modules.verification.enums.OtpPurpose;
 import com.asheef.talentflow.modules.verification.repository.OtpVerificationRepository;
@@ -20,6 +21,9 @@ public class OtpVerificationService {
 
     @Value("${otp.resend.cooldown.seconds}")
     private long resendCooldownSeconds;
+
+    @Value("${otp.max.attempts}")
+    private int maxAttempts;
 
     private final SecureRandom random = new SecureRandom();
 
@@ -78,6 +82,7 @@ public class OtpVerificationService {
         otpVerificationRepository.save(otpVerification);
     }
 
+    @Transactional(noRollbackFor = InvalidOtpException.class)
     public void verifyOtp(String identifier, String submittedOtp, OtpPurpose purpose) {
 
         OtpVerification otpVerification = otpVerificationRepository
@@ -86,10 +91,21 @@ public class OtpVerificationService {
 
         LocalDateTime now = LocalDateTime.now();
 
-        if (!passwordEncoder.matches(submittedOtp, otpVerification.getOtpHash()) ||
-                otpVerification.isUsed() ||
-                !otpVerification.getExpiresAt().isAfter(now)) {
-            throw new RuntimeException("Invalid OTP");
+        if (otpVerification.isUsed()) {
+            throw new RuntimeException("OTP already used. Please request a new one.");
+        }
+
+        if (!otpVerification.getExpiresAt().isAfter(now)) {
+            throw new RuntimeException("OTP expired. Please request a new one.");
+        }
+
+        if (otpVerification.getAttempts() >= maxAttempts) {
+            throw new RuntimeException("Maximum OTP attempts exceeded. Please request a new OTP.");
+        }
+
+        if (!passwordEncoder.matches(submittedOtp, otpVerification.getOtpHash())) {
+            otpVerification.setAttempts(otpVerification.getAttempts() + 1);
+            throw new InvalidOtpException("Invalid OTP");
         }
     }
 
