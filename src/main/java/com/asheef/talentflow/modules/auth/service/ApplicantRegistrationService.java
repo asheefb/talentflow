@@ -49,7 +49,7 @@ public class ApplicantRegistrationService {
         LoginUser loginUser = loginUserRepository.findByEmail(dto.getIdentifier())
                 .orElseThrow(() -> new RuntimeException("User Not Found"));
 
-        otpVerificationService.verifyOtp(dto.getIdentifier(), dto.getOtp(), dto.getOtpPurpose());
+        otpVerificationService.verifyOtp(dto.getIdentifier(), dto.getOtp(), OtpPurpose.EMAIL_VERIFICATION);
 
         loginUser.setActive(true);
         loginUser.setEmailVerified(true);

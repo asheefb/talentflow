@@ -15,7 +15,4 @@ public class AccountActivationRequestDto {
 
     @NotBlank(message = "OTP is required")
     private String otp;
-
-    @NotBlank(message = "OTP purpose is required")
-    private OtpPurpose otpPurpose = OtpPurpose.EMAIL_VERIFICATION;
 }
