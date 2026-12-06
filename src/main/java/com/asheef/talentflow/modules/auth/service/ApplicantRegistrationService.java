@@ -28,7 +28,6 @@ public class ApplicantRegistrationService {
 
         otpVerificationService.generateAndSaveOtp(account.getEmail(), OtpPurpose.EMAIL_VERIFICATION);
 
-
         return "Registration successful. Please verify your email.";
     }
 
