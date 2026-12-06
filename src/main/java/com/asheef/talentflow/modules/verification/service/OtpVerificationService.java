@@ -1,6 +1,7 @@
 package com.asheef.talentflow.modules.verification.service;
 
 import com.asheef.talentflow.common.exception.InvalidOtpException;
+import com.asheef.talentflow.common.service.EmailService;
 import com.asheef.talentflow.modules.verification.entity.OtpVerification;
 import com.asheef.talentflow.modules.verification.enums.OtpPurpose;
 import com.asheef.talentflow.modules.verification.repository.OtpVerificationRepository;
@@ -31,14 +32,35 @@ public class OtpVerificationService {
 
     private final OtpVerificationRepository otpVerificationRepository;
 
-    public OtpVerificationService(PasswordEncoder passwordEncoder, OtpVerificationRepository otpVerificationRepository) {
+    private final EmailService emailService;
+
+    public OtpVerificationService(PasswordEncoder passwordEncoder, OtpVerificationRepository otpVerificationRepository, EmailService emailService) {
         this.passwordEncoder = passwordEncoder;
         this.otpVerificationRepository = otpVerificationRepository;
+        this.emailService = emailService;
     }
 
+    @Transactional(rollbackFor = Exception.class)
     public void generateAndSaveOtp(String identifier, OtpPurpose purpose) {
         String otp = generateOtp(6);
         saveOtp(otp, identifier, purpose);
+
+        String body = """
+                Hello,
+                
+                Thank you for registering with TalentFlow!
+                
+                Your email verification OTP is: %s
+                
+                This OTP is valid for 5 minutes. Please do not share it with anyone.
+                
+                If you didn't request this verification, you can safely ignore this email.
+                
+                Regards,
+                TalentFlow Team
+                """.formatted(otp);
+
+        emailService.sendPlainMail(identifier, "Email OTP Verification", body);
     }
 
     public String generateOtp(int length) {
@@ -56,7 +78,6 @@ public class OtpVerificationService {
         return otp.toString();
     }
 
-    @Transactional(rollbackFor = Exception.class)
     private void saveOtp(String otp, String identifier, OtpPurpose purpose) {
 
         LocalDateTime now = LocalDateTime.now();
