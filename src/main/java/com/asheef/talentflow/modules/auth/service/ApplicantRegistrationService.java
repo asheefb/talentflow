@@ -1,13 +1,18 @@
 package com.asheef.talentflow.modules.auth.service;
 
-import com.asheef.talentflow.common.api.ApiResponse;
 import com.asheef.talentflow.common.enums.Role;
+import com.asheef.talentflow.modules.auth.dto.AccountActivationRequestDto;
 import com.asheef.talentflow.modules.auth.dto.ApplicantRegistrationRequest;
 import com.asheef.talentflow.modules.auth.entity.LoginUser;
+import com.asheef.talentflow.modules.auth.repository.LoginUserRepository;
 import com.asheef.talentflow.modules.verification.enums.OtpPurpose;
 import com.asheef.talentflow.modules.verification.service.OtpVerificationService;
+import com.asheef.talentflow.security.jwt.JwtService;
+import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+
+import java.time.LocalDateTime;
 
 @Service
 public class ApplicantRegistrationService {
@@ -15,9 +20,17 @@ public class ApplicantRegistrationService {
 
     private final OtpVerificationService otpVerificationService;
 
-    public ApplicantRegistrationService(UserAccountService userAccountService, OtpVerificationService otpVerificationService) {
+    private final LoginUserRepository loginUserRepository;
+
+    private final AuthService authService;
+
+
+    public ApplicantRegistrationService(UserAccountService userAccountService, OtpVerificationService otpVerificationService, LoginUserRepository loginUserRepository, AuthService authService) {
         this.userAccountService = userAccountService;
         this.otpVerificationService = otpVerificationService;
+        this.loginUserRepository = loginUserRepository;
+
+        this.authService = authService;
     }
 
     @Transactional
@@ -29,6 +42,20 @@ public class ApplicantRegistrationService {
         otpVerificationService.generateAndSaveOtp(account.getEmail(), OtpPurpose.EMAIL_VERIFICATION);
 
         return "Registration successful. Please verify your email.";
+    }
+
+    public String activateAccount(AccountActivationRequestDto dto) {
+
+        LoginUser loginUser = loginUserRepository.findByEmail(dto.getIdentifier())
+                .orElseThrow(() -> new RuntimeException("User Not Found"));
+
+        otpVerificationService.verifyOtp(dto.getIdentifier(), dto.getOtp(), dto.getOtpPurpose());
+
+        loginUser.setActive(true);
+        loginUser.setEmailVerified(true);
+        loginUser.setEmailVerifiedAt(LocalDateTime.now());
+
+        return authService.generateTokenForVerifiedUser(loginUser);
     }
 
 }

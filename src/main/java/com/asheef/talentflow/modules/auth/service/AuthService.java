@@ -1,6 +1,8 @@
 package com.asheef.talentflow.modules.auth.service;
 
 import com.asheef.talentflow.modules.auth.dto.LoginRequestDto;
+import com.asheef.talentflow.modules.auth.entity.LoginUser;
+import com.asheef.talentflow.modules.auth.security.CustomUserDetails;
 import com.asheef.talentflow.security.jwt.JwtService;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -30,4 +32,11 @@ public class AuthService {
         return jwtService.getExpiration();
     }
 
+    public String generateTokenForVerifiedUser(LoginUser loginUser) {
+        CustomUserDetails userDetails = new CustomUserDetails(loginUser);
+
+        UsernamePasswordAuthenticationToken authentication =
+                new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
+        return jwtService.generateToken(authentication);
+    }
 }
