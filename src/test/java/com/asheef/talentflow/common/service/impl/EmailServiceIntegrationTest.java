@@ -18,9 +18,7 @@ class EmailServiceIntegrationTest {
     @Test
     void shouldSendActualEmail() {
 
-        emailService.sendPlainMail(
-                recipient,
-                "TalentFlow SMTP Integration Test",
+        emailService.sendPlainMail(recipient, "TalentFlow SMTP Integration Test",
                 "Congratulations! TalentFlow successfully sent an email using Gmail SMTP."
         );
     }
