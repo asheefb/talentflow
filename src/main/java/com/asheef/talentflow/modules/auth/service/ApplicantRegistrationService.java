@@ -3,6 +3,7 @@ package com.asheef.talentflow.modules.auth.service;
 import com.asheef.talentflow.common.enums.Role;
 import com.asheef.talentflow.modules.auth.dto.AccountActivationRequestDto;
 import com.asheef.talentflow.modules.auth.dto.ApplicantRegistrationRequest;
+import com.asheef.talentflow.modules.auth.dto.LoginUserResponse;
 import com.asheef.talentflow.modules.auth.entity.LoginUser;
 import com.asheef.talentflow.modules.auth.repository.LoginUserRepository;
 import com.asheef.talentflow.modules.verification.enums.OtpPurpose;
@@ -44,7 +45,8 @@ public class ApplicantRegistrationService {
         return "Registration successful. Please verify your email.";
     }
 
-    public String activateAccount(AccountActivationRequestDto dto) {
+    @Transactional
+    public LoginUserResponse activateAccount(AccountActivationRequestDto dto) {
 
         LoginUser loginUser = loginUserRepository.findByEmail(dto.getIdentifier())
                 .orElseThrow(() -> new RuntimeException("User Not Found"));
@@ -55,7 +57,10 @@ public class ApplicantRegistrationService {
         loginUser.setEmailVerified(true);
         loginUser.setEmailVerifiedAt(LocalDateTime.now());
 
-        return authService.generateTokenForVerifiedUser(loginUser);
+        String token = authService.generateTokenForVerifiedUser(loginUser);
+
+        Long tokenExpiration = authService.getTokenExpiration();
+        return new LoginUserResponse(token, "Bearer", tokenExpiration);
     }
 
 }
