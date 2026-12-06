@@ -117,6 +117,10 @@ public class OtpVerificationService {
 
         LocalDateTime now = LocalDateTime.now();
 
+        System.out.println("OTP ID: " + otpVerification.getId());
+        System.out.println("Expiry: " + otpVerification.getExpiresAt());
+        System.out.println("Current: " + LocalDateTime.now());
+
         if (otpVerification.isUsed()) {
             throw new RuntimeException("OTP already used. Please request a new one.");
         }
