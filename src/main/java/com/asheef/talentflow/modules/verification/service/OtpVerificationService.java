@@ -36,6 +36,11 @@ public class OtpVerificationService {
         this.otpVerificationRepository = otpVerificationRepository;
     }
 
+    public void generateAndSaveOtp(String identifier, OtpPurpose purpose) {
+        String otp = generateOtp(6);
+        saveOtp(otp, identifier, purpose);
+    }
+
     public String generateOtp(int length) {
 
         if (length <= 0) {

@@ -4,7 +4,7 @@ import com.asheef.talentflow.common.api.ApiResponse;
 import com.asheef.talentflow.modules.employee.dto.EmployeeListRequestDto;
 import com.asheef.talentflow.modules.employee.dto.EmployeeRequestDto;
 import com.asheef.talentflow.modules.employee.dto.EmployeeUpdateDto;
-import com.asheef.talentflow.common.response.EmployeeResponseDto;
+import com.asheef.talentflow.modules.employee.dto.EmployeeResponseDto;
 import com.asheef.talentflow.common.response.PageResponse;
 import com.asheef.talentflow.modules.employee.service.EmployeeService;
 import jakarta.validation.Valid;
