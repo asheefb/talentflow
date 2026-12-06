@@ -7,6 +7,7 @@ import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Set;
 
 @Entity
@@ -25,7 +26,7 @@ public class LoginUser {
     @Column(nullable = false, unique = true, length = 100)
     private String email;
 
-    @Column(nullable = false)
+    @Column(nullable = false, length = 255)
     private String password;
 
     @Column(nullable = false, length = 100)
@@ -35,16 +36,20 @@ public class LoginUser {
     @CollectionTable(name = "login_user_roles", joinColumns = @JoinColumn(name = "user_id"))
     @Enumerated(EnumType.STRING)
     @Column(name = "role")
-    private Set<Role> roles;
+    @Builder.Default
+    private Set<Role> roles = new HashSet<>();
 
     @Column(nullable = false)
-    private boolean isActive = true;
+    private boolean isActive = false;
 
     @Column(nullable = false)
+    private boolean isEmailVerified = false;
+
+    private LocalDateTime emailVerifiedAt;
+
+    @Column(nullable = false)
+    @Builder.Default
     private boolean accountNonLocked = true;
-
-    // Optional: link to your old User / Employee later
-//    private Integer referenceUserId;
 
     @CreationTimestamp
     private LocalDateTime createdAt;
