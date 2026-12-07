@@ -2,10 +2,13 @@ package com.asheef.talentflow.modules.auth.controller;
 
 import com.asheef.talentflow.modules.auth.dto.LoginRequestDto;
 import com.asheef.talentflow.modules.auth.dto.LoginUserResponse;
-import com.asheef.talentflow.modules.auth.dto.UserResponse;
 import com.asheef.talentflow.common.api.ApiResponse;
+import com.asheef.talentflow.modules.auth.dto.ResendOtpRequestDto;
 import com.asheef.talentflow.modules.auth.service.AuthService;
-import org.springframework.http.HttpStatus;
+import com.asheef.talentflow.modules.verification.enums.OtpPurpose;
+import com.asheef.talentflow.modules.verification.service.OtpVerificationService;
+import jakarta.validation.Valid;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -14,9 +17,12 @@ public class AuthController {
 
     private final AuthService authService;
 
+    private final OtpVerificationService otpVerificationService;
 
-    public AuthController(AuthService authService) {
+
+    public AuthController(AuthService authService, OtpVerificationService otpVerificationService) {
         this.authService = authService;
+        this.otpVerificationService = otpVerificationService;
     }
 
     @PostMapping("/login")
@@ -25,5 +31,13 @@ public class AuthController {
         Long tokenExpiration = authService.getTokenExpiration();
         LoginUserResponse response = new LoginUserResponse(token, "Bearer", tokenExpiration);
         return ApiResponse.ok(response);
+    }
+
+    @PostMapping("/resend-otp")
+    public ApiResponse<String> resendOtp(@Valid @RequestBody ResendOtpRequestDto request) {
+
+        otpVerificationService.generateAndSaveOtp(request.getEmail(), OtpPurpose.EMAIL_VERIFICATION);
+
+        return ApiResponse.ok("Otp Sent Success");
     }
 }
