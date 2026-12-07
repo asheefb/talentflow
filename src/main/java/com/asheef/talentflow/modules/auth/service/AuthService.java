@@ -1,6 +1,7 @@
 package com.asheef.talentflow.modules.auth.service;
 
 import com.asheef.talentflow.modules.auth.dto.LoginRequestDto;
+import com.asheef.talentflow.modules.auth.dto.ResetPasswordDto;
 import com.asheef.talentflow.modules.auth.entity.LoginUser;
 import com.asheef.talentflow.modules.auth.security.CustomUserDetails;
 import com.asheef.talentflow.modules.verification.enums.OtpPurpose;
@@ -10,7 +11,9 @@ import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 @Service
 public class AuthService {
@@ -23,13 +26,15 @@ public class AuthService {
 
     private final UserAccountService userAccountService;
     private final OtpVerificationService otpVerificationService;
+    private final PasswordEncoder passwordEncoder;
 
-    public AuthService(AuthenticationManager authenticationManager, JwtService jwtService, LoginAttemptService loginAttemptService, UserAccountService userAccountService, OtpVerificationService otpVerificationService) {
+    public AuthService(AuthenticationManager authenticationManager, JwtService jwtService, LoginAttemptService loginAttemptService, UserAccountService userAccountService, OtpVerificationService otpVerificationService, PasswordEncoder passwordEncoder) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.loginAttemptService = loginAttemptService;
         this.userAccountService = userAccountService;
         this.otpVerificationService = otpVerificationService;
+        this.passwordEncoder = passwordEncoder;
     }
 
     public String login(LoginRequestDto dto) {
@@ -61,6 +66,7 @@ public class AuthService {
         return jwtService.generateToken(authentication);
     }
 
+
     public void forgotPassword(String email) {
         LoginUser loginUser = userAccountService.findByEmail(email)
                 .orElse(null);
@@ -69,5 +75,16 @@ public class AuthService {
             return;
         }
         otpVerificationService.generateAndSaveOtp(loginUser.getEmail(), OtpPurpose.PASSWORD_RESET);
+    }
+
+    @Transactional
+    public void resetPassword(ResetPasswordDto dto) {
+
+        LoginUser loginUser = userAccountService.findByEmail(dto.getEmail())
+                .orElseThrow(() -> new RuntimeException("Invalid request"));
+
+        otpVerificationService.verifyOtp(loginUser.getEmail(), dto.getOtp(), OtpPurpose.PASSWORD_RESET);
+
+        loginUser.setPassword(passwordEncoder.encode(dto.getNewPassword()));
     }
 }

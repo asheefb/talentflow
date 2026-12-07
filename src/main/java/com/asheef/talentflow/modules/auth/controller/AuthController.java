@@ -1,15 +1,11 @@
 package com.asheef.talentflow.modules.auth.controller;
 
-import com.asheef.talentflow.modules.auth.dto.ForgotPasswordDto;
-import com.asheef.talentflow.modules.auth.dto.LoginRequestDto;
-import com.asheef.talentflow.modules.auth.dto.LoginUserResponse;
+import com.asheef.talentflow.modules.auth.dto.*;
 import com.asheef.talentflow.common.api.ApiResponse;
-import com.asheef.talentflow.modules.auth.dto.ResendOtpRequestDto;
 import com.asheef.talentflow.modules.auth.service.AuthService;
 import com.asheef.talentflow.modules.verification.enums.OtpPurpose;
 import com.asheef.talentflow.modules.verification.service.OtpVerificationService;
 import jakarta.validation.Valid;
-import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -19,7 +15,6 @@ public class AuthController {
     private final AuthService authService;
 
     private final OtpVerificationService otpVerificationService;
-
 
     public AuthController(AuthService authService, OtpVerificationService otpVerificationService) {
         this.authService = authService;
@@ -37,7 +32,7 @@ public class AuthController {
     @PostMapping("/resend-otp")
     public ApiResponse<String> resendOtp(@Valid @RequestBody ResendOtpRequestDto request) {
 
-        otpVerificationService.generateAndSaveOtp(request.getEmail(), OtpPurpose.EMAIL_VERIFICATION);
+        otpVerificationService.generateAndSaveOtp(request.getEmail(), request.getOtpPurpose());
 
         return ApiResponse.ok("Otp Sent Success");
     }
@@ -49,5 +44,11 @@ public class AuthController {
         return ApiResponse.ok(
                 "If the account exists, a password reset OTP has been sent to your registered email."
         );
+    }
+
+    @PostMapping("reset-password")
+    public ApiResponse<String> resetPassword(@Valid @RequestBody ResetPasswordDto dto) {
+        authService.resetPassword(dto);
+        return ApiResponse.ok("Password reset successfully. Please log in again.");
     }
 }
