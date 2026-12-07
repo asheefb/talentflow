@@ -1,6 +1,6 @@
 package com.asheef.talentflow.modules.auth.dto;
 
-import com.asheef.talentflow.entity.User;
+import com.asheef.talentflow.modules.user.entity.User;
 
 public record UserResponse(Integer id, String login, String email, String fullName, String profil) {
     public static UserResponse from(User user) {

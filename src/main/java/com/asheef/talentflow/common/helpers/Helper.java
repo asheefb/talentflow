@@ -1,8 +1,8 @@
 package com.asheef.talentflow.common.helpers;
 
-import com.asheef.talentflow.entity.Employee;
-import com.asheef.talentflow.common.response.EmployeeResponseDto;
-import com.asheef.talentflow.common.response.EmployeeResponseProjection;
+import com.asheef.talentflow.modules.employee.entity.Employee;
+import com.asheef.talentflow.modules.employee.dto.EmployeeResponseDto;
+import com.asheef.talentflow.modules.employee.dto.EmployeeResponseProjection;
 
 public class Helper {
 

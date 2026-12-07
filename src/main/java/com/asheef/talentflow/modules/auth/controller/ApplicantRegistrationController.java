@@ -1,0 +1,36 @@
+package com.asheef.talentflow.modules.auth.controller;
+
+import com.asheef.talentflow.common.api.ApiResponse;
+import com.asheef.talentflow.modules.auth.dto.AccountActivationRequestDto;
+import com.asheef.talentflow.modules.auth.dto.ApplicantRegistrationRequest;
+import com.asheef.talentflow.modules.auth.dto.LoginUserResponse;
+import com.asheef.talentflow.modules.auth.service.ApplicantRegistrationService;
+import jakarta.validation.Valid;
+import org.springframework.web.bind.annotation.*;
+
+@RestController
+@RequestMapping("/api/auth/applicant")
+public class ApplicantRegistrationController {
+
+    private final ApplicantRegistrationService applicantRegistrationService;
+
+    public ApplicantRegistrationController(ApplicantRegistrationService applicantRegistrationService) {
+        this.applicantRegistrationService = applicantRegistrationService;
+    }
+
+    @PostMapping("/register")
+    public ApiResponse<String> registerApplicant(@Valid @RequestBody ApplicantRegistrationRequest dto) {
+
+        String response = applicantRegistrationService.registerApplicant(dto);
+
+        return ApiResponse.ok(response);
+    }
+
+    @PostMapping("/verify-email")
+    public ApiResponse<LoginUserResponse> verifyEmail(@Valid @RequestBody AccountActivationRequestDto dto) {
+
+        LoginUserResponse response = applicantRegistrationService.activateAccount(dto);
+
+        return ApiResponse.ok(response);
+    }
+}

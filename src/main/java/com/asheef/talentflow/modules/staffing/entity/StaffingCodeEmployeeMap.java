@@ -1,7 +1,9 @@
-package com.asheef.talentflow.entity;
+package com.asheef.talentflow.modules.staffing.entity;
 
 import java.time.LocalDateTime;
 
+import com.asheef.talentflow.modules.user.entity.User;
+import com.asheef.talentflow.modules.employee.entity.Employee;
 import org.hibernate.annotations.CreationTimestamp;
 import org.hibernate.annotations.UpdateTimestamp;
 

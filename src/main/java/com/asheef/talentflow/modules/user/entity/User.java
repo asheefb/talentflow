@@ -1,6 +1,7 @@
-package com.asheef.talentflow.entity;
+package com.asheef.talentflow.modules.user.entity;
 
 import com.asheef.talentflow.common.constants.Constant;
+import com.asheef.talentflow.entity.CommonModules;
 import jakarta.persistence.*;
 import jakarta.validation.constraints.Pattern;
 import lombok.Getter;

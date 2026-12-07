@@ -80,11 +80,18 @@ public class GlobalException {
         return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ApiResponse.failure(error));
     }
 
-    // ========== Fallback ==========
-    @ExceptionHandler(Exception.class)
-    public ResponseEntity<ApiResponse<Object>> handleGenericException(Exception ex) {
-        ApiError error = ApiError.of("INTERNAL_SERVER_ERROR", "Something went wrong");
-        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ApiResponse.failure(error));
+//    // ========== Fallback ==========
+//    @ExceptionHandler(Exception.class)
+//    public ResponseEntity<ApiResponse<Object>> handleGenericException(Exception ex) {
+//        ApiError error = ApiError.of("INTERNAL_SERVER_ERROR", "Something went wrong");
+//        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ApiResponse.failure(error));
+//    }
+
+    @ExceptionHandler(RuntimeException.class)
+    public ApiResponse<Object> handleRunTimeException(RuntimeException e) {
+        ApiError internalServerError = ApiError.of("INTERNAL_SERVER_ERROR", e.getMessage());
+
+        return ApiResponse.failure(internalServerError);
     }
 
     // ========== Helper ==========

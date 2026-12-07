@@ -1,6 +1,6 @@
 package com.asheef.talentflow.modules.staffing.repository;
 
-import com.asheef.talentflow.entity.StaffingCodeEmployeeMap;
+import com.asheef.talentflow.modules.staffing.entity.StaffingCodeEmployeeMap;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

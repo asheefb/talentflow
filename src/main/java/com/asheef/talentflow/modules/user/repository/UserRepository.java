@@ -1,6 +1,6 @@
 package com.asheef.talentflow.modules.user.repository;
 
-import com.asheef.talentflow.entity.User;
+import com.asheef.talentflow.modules.user.entity.User;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.stereotype.Repository;
 

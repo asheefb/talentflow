@@ -1,11 +1,11 @@
 package com.asheef.talentflow.modules.auth.controller;
 
-import com.asheef.talentflow.modules.auth.dto.RegisterRequest;
-import com.asheef.talentflow.modules.auth.dto.UserResponse;
+import com.asheef.talentflow.modules.auth.dto.*;
 import com.asheef.talentflow.common.api.ApiResponse;
 import com.asheef.talentflow.modules.auth.service.AuthService;
+import com.asheef.talentflow.modules.verification.enums.OtpPurpose;
+import com.asheef.talentflow.modules.verification.service.OtpVerificationService;
 import jakarta.validation.Valid;
-import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 
 @RestController
@@ -14,16 +14,41 @@ public class AuthController {
 
     private final AuthService authService;
 
+    private final OtpVerificationService otpVerificationService;
 
-    public AuthController(AuthService authService) {
+    public AuthController(AuthService authService, OtpVerificationService otpVerificationService) {
         this.authService = authService;
+        this.otpVerificationService = otpVerificationService;
     }
 
-    @PostMapping("/register")
-    @ResponseStatus(HttpStatus.CREATED)
-    public ApiResponse<UserResponse> register(@Valid @RequestBody RegisterRequest req) {
-        return ApiResponse.ok(authService.register(req));
+    @PostMapping("/login")
+    public ApiResponse<LoginUserResponse> login(@RequestBody LoginRequestDto dto) {
+        String token = authService.login(dto);
+        Long tokenExpiration = authService.getTokenExpiration();
+        LoginUserResponse response = new LoginUserResponse(token, "Bearer", tokenExpiration);
+        return ApiResponse.ok(response);
     }
 
+    @PostMapping("/resend-otp")
+    public ApiResponse<String> resendOtp(@Valid @RequestBody ResendOtpRequestDto request) {
 
+        otpVerificationService.generateAndSaveOtp(request.getEmail(), request.getOtpPurpose());
+
+        return ApiResponse.ok("Otp Sent Success");
+    }
+
+    @PostMapping("forgot-password")
+    public ApiResponse<String> forgotPassword(@Valid @RequestBody ForgotPasswordDto dto) {
+        authService.forgotPassword(dto.getEmail());
+
+        return ApiResponse.ok(
+                "If the account exists, a password reset OTP has been sent to your registered email."
+        );
+    }
+
+    @PostMapping("reset-password")
+    public ApiResponse<String> resetPassword(@Valid @RequestBody ResetPasswordDto dto) {
+        authService.resetPassword(dto);
+        return ApiResponse.ok("Password reset successfully. Please log in again.");
+    }
 }
