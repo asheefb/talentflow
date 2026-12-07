@@ -47,6 +47,12 @@ public class LoginUser {
 
     private LocalDateTime emailVerifiedAt;
 
+    @Builder.Default
+    @Column(nullable = false)
+    private Integer failedLoginAttempts = 0;
+
+    private LocalDateTime lockedUntil;
+
     @Column(nullable = false)
     @Builder.Default
     private boolean accountNonLocked = true;

@@ -5,6 +5,7 @@ import com.asheef.talentflow.modules.auth.entity.LoginUser;
 import com.asheef.talentflow.modules.auth.security.CustomUserDetails;
 import com.asheef.talentflow.security.jwt.JwtService;
 import org.springframework.security.authentication.AuthenticationManager;
+import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Service;
@@ -16,16 +17,29 @@ public class AuthService {
 
     private final JwtService jwtService;
 
-    public AuthService(AuthenticationManager authenticationManager, JwtService jwtService) {
+    private final LoginAttemptService loginAttemptService;
+
+    public AuthService(AuthenticationManager authenticationManager, JwtService jwtService, LoginAttemptService loginAttemptService) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
+        this.loginAttemptService = loginAttemptService;
     }
 
     public String login(LoginRequestDto dto) {
         UsernamePasswordAuthenticationToken upAuthToken = new UsernamePasswordAuthenticationToken(dto.getEmail(), dto.getPassword());
-        Authentication authenticate = authenticationManager.authenticate(upAuthToken);
+        try {
+            Authentication authenticate = authenticationManager.authenticate(upAuthToken);
 
-        return jwtService.generateToken(authenticate);
+            loginAttemptService.loginSucceeded(dto.getEmail());
+
+            return jwtService.generateToken(authenticate);
+
+        } catch (BadCredentialsException exception) {
+
+            loginAttemptService.loginFailed(dto.getEmail());
+
+            throw exception;
+        }
     }
 
     public Long getTokenExpiration() {
