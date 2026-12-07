@@ -1,5 +1,6 @@
 package com.asheef.talentflow.modules.auth.controller;
 
+import com.asheef.talentflow.modules.auth.dto.ForgotPasswordDto;
 import com.asheef.talentflow.modules.auth.dto.LoginRequestDto;
 import com.asheef.talentflow.modules.auth.dto.LoginUserResponse;
 import com.asheef.talentflow.common.api.ApiResponse;
@@ -39,5 +40,14 @@ public class AuthController {
         otpVerificationService.generateAndSaveOtp(request.getEmail(), OtpPurpose.EMAIL_VERIFICATION);
 
         return ApiResponse.ok("Otp Sent Success");
+    }
+
+    @PostMapping("forgot-password")
+    public ApiResponse<String> forgotPassword(@Valid @RequestBody ForgotPasswordDto dto) {
+        authService.forgotPassword(dto.getEmail());
+
+        return ApiResponse.ok(
+                "If the account exists, a password reset OTP has been sent to your registered email."
+        );
     }
 }

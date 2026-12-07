@@ -8,6 +8,7 @@ import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
 import java.util.Objects;
+import java.util.Optional;
 import java.util.Set;
 
 @Service
@@ -44,5 +45,9 @@ public class UserAccountService {
                 .build();
 
         return loginUserRepository.save(loginUser);
+    }
+
+    public Optional<LoginUser> findByEmail(String email) {
+        return loginUserRepository.findByEmail(email.trim().toLowerCase());
     }
 }

@@ -3,6 +3,8 @@ package com.asheef.talentflow.modules.auth.service;
 import com.asheef.talentflow.modules.auth.dto.LoginRequestDto;
 import com.asheef.talentflow.modules.auth.entity.LoginUser;
 import com.asheef.talentflow.modules.auth.security.CustomUserDetails;
+import com.asheef.talentflow.modules.verification.enums.OtpPurpose;
+import com.asheef.talentflow.modules.verification.service.OtpVerificationService;
 import com.asheef.talentflow.security.jwt.JwtService;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
@@ -19,10 +21,15 @@ public class AuthService {
 
     private final LoginAttemptService loginAttemptService;
 
-    public AuthService(AuthenticationManager authenticationManager, JwtService jwtService, LoginAttemptService loginAttemptService) {
+    private final UserAccountService userAccountService;
+    private final OtpVerificationService otpVerificationService;
+
+    public AuthService(AuthenticationManager authenticationManager, JwtService jwtService, LoginAttemptService loginAttemptService, UserAccountService userAccountService, OtpVerificationService otpVerificationService) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.loginAttemptService = loginAttemptService;
+        this.userAccountService = userAccountService;
+        this.otpVerificationService = otpVerificationService;
     }
 
     public String login(LoginRequestDto dto) {
@@ -52,5 +59,15 @@ public class AuthService {
         UsernamePasswordAuthenticationToken authentication =
                 new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
         return jwtService.generateToken(authentication);
+    }
+
+    public void forgotPassword(String email) {
+        LoginUser loginUser = userAccountService.findByEmail(email)
+                .orElse(null);
+
+        if (loginUser == null || !loginUser.isActive() || !loginUser.isEmailVerified()) {
+            return;
+        }
+        otpVerificationService.generateAndSaveOtp(loginUser.getEmail(), OtpPurpose.PASSWORD_RESET);
     }
 }
