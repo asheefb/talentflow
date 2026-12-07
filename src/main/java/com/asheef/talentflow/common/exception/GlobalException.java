@@ -87,6 +87,13 @@ public class GlobalException {
 //        return ResponseEntity.status(HttpStatus.INTERNAL_SERVER_ERROR).body(ApiResponse.failure(error));
 //    }
 
+    @ExceptionHandler(RuntimeException.class)
+    public ApiResponse<Object> handleRunTimeException(RuntimeException e) {
+        ApiError internalServerError = ApiError.of("INTERNAL_SERVER_ERROR", e.getMessage());
+
+        return ApiResponse.failure(internalServerError);
+    }
+
     // ========== Helper ==========
     private String formatFieldError(FieldError fieldError) {
         return fieldError.getField() + ": " + fieldError.getDefaultMessage();
