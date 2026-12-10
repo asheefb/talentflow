@@ -7,10 +7,12 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
 import org.springframework.data.redis.core.*;
 
+import java.time.Duration;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.Set;
+import java.util.concurrent.TimeUnit;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -159,5 +161,74 @@ class RedisConnectionTest {
         ops.remove(key, "appli:103");
 
         assertEquals(3L, ops.size(key));
+    }
+
+    @Test
+    void redisTTL() {
+
+        String key = "talentflow:otp:101";
+        ValueOperations<String, String> ops = redisTemplate.opsForValue();
+        ops.set(key, "482916", Duration.ofSeconds(60));
+
+        String otp = ops.get(key);
+
+        assertEquals("482916", otp);
+
+        Long expire = redisTemplate.getExpire(key, TimeUnit.SECONDS);
+
+        assertTrue(expire > 0);
+        assertTrue(expire <= 60);
+
+        Boolean isKeyExist = redisTemplate.hasKey(key);
+
+        assertTrue(isKeyExist);
+
+        redisTemplate.delete(key);
+
+        Boolean isKeyExistAfterDelete = redisTemplate.hasKey(key);
+
+        assertFalse(isKeyExistAfterDelete);
+    }
+
+    @Test
+    void redisTTlOtpExpireCheck() throws InterruptedException {
+
+        String key = "talentflow:otp:101";
+        ValueOperations<String, String> ops = redisTemplate.opsForValue();
+
+        ops.set(key, "1234", Duration.ofSeconds(5));
+
+        Boolean hasKey = redisTemplate.hasKey(key);
+
+        assertEquals(Boolean.TRUE, hasKey);
+        Thread.sleep(6000);
+
+        Boolean hasKeyAfterExpiry = redisTemplate.hasKey(key);
+
+        assertFalse(hasKeyAfterExpiry);
+
+        assertNull(ops.get(key));
+
+    }
+
+    @Test
+    void redisPersist() {
+        String key = "talentflow:test:persist";
+
+        ValueOperations<String, String> ops = redisTemplate.opsForValue();
+
+        ops.set(key, "123456", Duration.ofSeconds(60));
+
+        Long expire = redisTemplate.getExpire(key);
+
+        assertTrue(expire > 0);
+
+        redisTemplate.persist(key);
+
+        Long expire1 = redisTemplate.getExpire(key);
+
+        assertEquals(-1L, expire1);
+
+        assertTrue(redisTemplate.hasKey(key));
     }
 }
