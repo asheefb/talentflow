@@ -1,16 +1,15 @@
 package com.asheef.talentflow.modules.auth.service;
 
 import com.asheef.talentflow.modules.auth.dto.CreatedSessionDto;
-import com.asheef.talentflow.modules.auth.dto.SessionDto;
 import org.springframework.data.redis.core.HashOperations;
 import org.springframework.data.redis.core.RedisTemplate;
-import org.springframework.data.redis.core.ValueOperations;
 import org.springframework.stereotype.Service;
 
 import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.security.SecureRandom;
+import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
 
@@ -50,6 +49,8 @@ public class SessionService {
         ops.putAll(sessionKey, map);
 
         redisTemplate.opsForSet().add(userSessionKey, sessionId);
+
+        redisTemplate.expire(sessionKey, Duration.ofDays(7));
 
         return new CreatedSessionDto(sessionId, refreshToken);
     }
