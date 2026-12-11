@@ -1,0 +1,98 @@
+### 1. Login Flow
+
+        Client
+          |
+          v
+    POST /api/auth/login
+          |
+          v
+    Validate Credentials
+          |
+          v
+    Generate Session ID
+          |
+          v
+    Generate Access Token
+       (15 minutes)
+          |
+          v
+    Generate Refresh Token
+       (7 days)
+          |
+          v
+    Hash Refresh Token
+          |
+          v
+       Store in Redis
+          |
+          v
+    Return Tokens to Client
+
+### 2. Normal API request
+    Client
+        |
+        v
+    Protected API
+        |
+        v
+    JWT Filter
+        |
+        v
+    Validate Signature & Expiration
+        |
+        v
+    Allow Request
+
+### 3. Refresh token flow
+    POST /api/auth/refresh
+
+Backend:
+1. Receives refresh token.
+2. Receives or identifies its session.
+3. Calculates the hash of the presented refresh token.
+4. Finds the corresponding Redis session.
+5. Compares the stored hash with the presented token's hash.
+6. If valid, generates a new access token.
+7. Generates a new refresh token.
+8. Replaces the stored refresh token hash.
+9. Resets Redis TTL to 7 days.
+10. Returns the new tokens.
+
+
+    Old Access Token → Expired
+
+    Old Refresh Token
+        |
+        v
+    Validate in Redis
+        |
+        v
+    Generate New Tokens
+        |
+        v
+    Replace Refresh Token Hash
+        |
+        v
+    Reset TTL to 7 Days
+        |
+        v
+    Return New Tokens
+
+### 4. Logout current device
+    POST /api/auth/logout
+Backend:
+- Identifies the current session.
+- Deletes its Redis session key.
+- Removes its session ID from the user's session Set.
+
+Other devices remain logged in.
+
+### 5. Logout all devices
+    POST /api/auth/logout-all
+
+Backend:
+- Identifies the user.
+- Retrieves all session IDs from the user's Set.
+- Deletes all corresponding session keys.
+- Deletes the user's session Set.
+  All refresh sessions are revoked.
