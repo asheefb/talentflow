@@ -19,6 +19,8 @@ public class RedisConfig {
 
         StringRedisSerializer serializer = new StringRedisSerializer();
 
+//        GenericJackson2JsonRedisSerializer jsonSerializer = new GenericJackson2JsonRedisSerializer();
+
         template.setKeySerializer(serializer);
         template.setValueSerializer(serializer);
 
