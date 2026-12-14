@@ -1,5 +1,6 @@
 package com.asheef.talentflow.modules.auth.service;
 
+import com.asheef.talentflow.common.constants.RedisConstants;
 import com.asheef.talentflow.modules.auth.dto.CreatedSessionDto;
 import com.asheef.talentflow.modules.auth.dto.SessionDto;
 import com.asheef.talentflow.modules.auth.excpetion.InvalidRefreshTokenException;
@@ -124,5 +125,112 @@ class SessionServiceTest {
         redisTemplate.delete(sessionKey);
         redisTemplate.delete(userSessionKey);
         redisTemplate.delete(hashedTokenKey);
+    }
+
+    @Test
+    void rotateRefreshTokenTest() throws NoSuchAlgorithmException {
+
+        Long userId = 101L;
+
+        CreatedSessionDto mobileSession = sessionService.createSession(userId, "Mobile");
+        CreatedSessionDto laptopSession = sessionService.createSession(userId, "Laptop");
+
+        SessionDto sessionDto = sessionService.validateRefreshToken(mobileSession.refreshToken());
+
+        String oldHash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                .digest(mobileSession.refreshToken().getBytes(StandardCharsets.UTF_8))
+        );
+
+        String oldRefreshKey = RedisConstants.REFRESH_PREFIX + oldHash;
+
+        CreatedSessionDto rotatedSession = sessionService.rotateRefreshToken(sessionDto);
+
+        assertNotNull(rotatedSession);
+        assertNotNull(rotatedSession.sessionId());
+        assertNotNull(rotatedSession.refreshToken());
+        assertEquals(43, rotatedSession.refreshToken().length());
+
+        assertEquals(mobileSession.sessionId(), rotatedSession.sessionId());
+
+        assertThrows(InvalidRefreshTokenException.class,
+                () -> sessionService.validateRefreshToken(mobileSession.refreshToken())
+        );
+
+        SessionDto newSessionDto = sessionService.validateRefreshToken(rotatedSession.refreshToken());
+
+        assertEquals(userId, newSessionDto.userId());
+        assertEquals(mobileSession.sessionId(), newSessionDto.sessionId());
+        assertEquals("Mobile", newSessionDto.deviceInfo());
+
+        String newHash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                .digest(rotatedSession.refreshToken().getBytes(StandardCharsets.UTF_8))
+        );
+
+        String sessionKey = RedisConstants.SESSION_PREFIX + userId + ":" + mobileSession.sessionId();
+
+        assertEquals(newHash,
+                redisTemplate.opsForHash().get(sessionKey, "refreshTokenHash")
+        );
+
+        assertFalse(redisTemplate.hasKey(oldRefreshKey));
+
+        String newRefreshKey = RedisConstants.REFRESH_PREFIX + newHash;
+
+        assertTrue(redisTemplate.hasKey(newRefreshKey));
+
+        assertEquals(userId + ":" + mobileSession.sessionId(),
+                redisTemplate.opsForValue().get(newRefreshKey)
+        );
+
+        SessionDto laptopSessionDto = sessionService.validateRefreshToken(laptopSession.refreshToken());
+
+        assertEquals(userId, laptopSessionDto.userId());
+        assertEquals(laptopSession.sessionId(), laptopSessionDto.sessionId());
+        assertEquals("Laptop", laptopSessionDto.deviceInfo());
+
+        String laptopSessionKey = RedisConstants.SESSION_PREFIX + userId + ":" + laptopSession.sessionId();
+
+        assertTrue(redisTemplate.hasKey(sessionKey));
+        assertTrue(redisTemplate.hasKey(laptopSessionKey));
+
+        redisTemplate.delete(sessionKey);
+        redisTemplate.delete(laptopSessionKey);
+
+        redisTemplate.delete(RedisConstants.USER_SESSION_PREFIX + userId);
+
+        redisTemplate.delete(oldRefreshKey);
+        redisTemplate.delete(newRefreshKey);
+
+        String laptopHash = HexFormat.of().formatHex(MessageDigest.getInstance("SHA-256")
+                .digest(laptopSession.refreshToken().getBytes(StandardCharsets.UTF_8))
+        );
+
+        redisTemplate.delete(RedisConstants.REFRESH_PREFIX + laptopHash);
+    }
+
+    @Test
+    void logoutTest() throws NoSuchAlgorithmException {
+        Long userId = 101L;
+
+        CreatedSessionDto mobileSession = sessionService.createSession(userId, "Mobile");
+        CreatedSessionDto laptopSession = sessionService.createSession(userId, "Laptop");
+
+        SessionDto mobileLogin = sessionService.validateRefreshToken(mobileSession.refreshToken());
+        assertNotNull(mobileLogin);
+
+        String mobileSessionKeyBeforeLogout = RedisConstants.SESSION_PREFIX + userId + ":" + mobileSession.sessionId();
+        assertTrue(redisTemplate.hasKey(mobileSessionKeyBeforeLogout));
+
+        sessionService.logout(userId, mobileSession.sessionId());
+
+        String mobileSessionKeyAfterLogout = RedisConstants.SESSION_PREFIX + userId + ":" + mobileSession.sessionId();
+        assertFalse(redisTemplate.hasKey(mobileSessionKeyAfterLogout));
+
+        assertFalse(redisTemplate.opsForSet().isMember(RedisConstants.USER_SESSION_PREFIX + userId,
+                mobileSession.sessionId()));
+
+        assertThrows(InvalidRefreshTokenException.class, () -> sessionService.validateRefreshToken(mobileSession.refreshToken()));
+
+        assertNotNull(sessionService.validateRefreshToken(laptopSession.refreshToken()));
     }
 }

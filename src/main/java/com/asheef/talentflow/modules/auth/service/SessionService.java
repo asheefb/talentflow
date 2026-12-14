@@ -1,9 +1,11 @@
 package com.asheef.talentflow.modules.auth.service;
 
 import com.asheef.talentflow.common.constants.Constant;
+import com.asheef.talentflow.common.constants.RedisConstants;
 import com.asheef.talentflow.modules.auth.dto.CreatedSessionDto;
 import com.asheef.talentflow.modules.auth.dto.SessionDto;
 import com.asheef.talentflow.modules.auth.excpetion.InvalidRefreshTokenException;
+import org.jspecify.annotations.NonNull;
 import org.springframework.data.redis.core.HashOperations;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -15,6 +17,8 @@ import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
+
+import static java.awt.Color.red;
 
 @Service
 public class SessionService {
@@ -33,9 +37,9 @@ public class SessionService {
         String refreshToken = generateRefreshToken();
         String hashedRefreshToken = hashRefreshToken(refreshToken);
 
-        String sessionKey = "talentflow:session:" + userId + ":" + sessionId;
-        String userSessionKey = "talentflow:user:sessions:" + userId;
-        String hashedTokenKey = "talentflow:refresh:" + hashedRefreshToken;
+        String sessionKey = RedisConstants.SESSION_PREFIX + userId + ":" + sessionId;
+        String userSessionKey = RedisConstants.USER_SESSION_PREFIX + userId;
+        String hashedTokenKey = RedisConstants.REFRESH_PREFIX + hashedRefreshToken;
 //        SessionDto session = new SessionDto(sessionId, userId, hashedRefreshToken, deviceInfo, now, null);
 
         Map<String, String> map = new HashMap<>();
@@ -63,14 +67,14 @@ public class SessionService {
         }
 
         String hashedToken = hashRefreshToken(refreshToken);
-        String hashedTokenKey = "talentflow:refresh:" + hashedToken;
+        String hashedTokenKey = RedisConstants.REFRESH_PREFIX + hashedToken;
         String sessionReference = (String) redisTemplate.opsForValue().get(hashedTokenKey);
 
         if (sessionReference == null) {
             throw new InvalidRefreshTokenException(Constant.REFRESH_TOKEN);
         }
 
-        String sessionKey = "talentflow:session:" + sessionReference;
+        String sessionKey = RedisConstants.SESSION_PREFIX + sessionReference;
 
         Map<Object, Object> sessionData = redisTemplate.opsForHash().entries(sessionKey);
 
@@ -87,14 +91,27 @@ public class SessionService {
             throw new InvalidRefreshTokenException("Refresh token is invalid");
         }
 
-        return new SessionDto(
-                sessionId,
-                userId,
-                storedHash.toString(),
-                (String) sessionData.get("deviceInfo"),
-                LocalDateTime.parse((String) sessionData.get("createdAt")),
-                LocalDateTime.parse((String) sessionData.get("lastUsedAt"))
-        );
+        return new SessionDto(sessionId, userId, storedHash.toString(), (String) sessionData.get("deviceInfo"),
+                LocalDateTime.parse((String) sessionData.get("createdAt")), LocalDateTime.parse((String) sessionData.get("lastUsedAt")));
+    }
+
+    public CreatedSessionDto rotateRefreshToken(SessionDto sessionDto) throws NoSuchAlgorithmException {
+
+        String sessionKey = RedisConstants.SESSION_PREFIX + sessionDto.userId() + ":" + sessionDto.sessionId();
+
+        String newToken = generateRefreshToken();
+        String newHashToken = hashRefreshToken(newToken);
+
+        redisTemplate.opsForHash().put(sessionKey, "refreshTokenHash", newHashToken);
+        redisTemplate.opsForHash().put(sessionKey, "lastUsedAt", LocalDateTime.now().toString());
+
+        redisTemplate.expire(sessionKey, Duration.ofDays(7));
+        redisTemplate.opsForValue().set(RedisConstants.REFRESH_PREFIX + newHashToken, sessionDto.userId() + ":" +
+                sessionDto.sessionId(), Duration.ofDays(7));
+
+        redisTemplate.delete(RedisConstants.REFRESH_PREFIX + sessionDto.refreshTokenHash());
+
+        return new CreatedSessionDto(sessionDto.sessionId(), newToken);
     }
 
     private String generateRefreshToken() {
@@ -117,5 +134,22 @@ public class SessionService {
         byte[] digest = messageDigest.digest(bytes);
 
         return HexFormat.of().formatHex(digest);
+    }
+
+    public void logout(Long userId, String sessionId) {
+
+        String sessionKey = RedisConstants.SESSION_PREFIX + userId + ":" + sessionId;
+
+        Object refreshTokenHash = redisTemplate.opsForHash().get(sessionKey, "refreshTokenHash");
+
+        if (refreshTokenHash == null) {
+            return;
+        }
+
+        redisTemplate.delete(sessionKey);
+
+        redisTemplate.delete(RedisConstants.REFRESH_PREFIX + refreshTokenHash);
+
+        redisTemplate.opsForSet().remove(RedisConstants.USER_SESSION_PREFIX + userId, sessionId);
     }
 }
