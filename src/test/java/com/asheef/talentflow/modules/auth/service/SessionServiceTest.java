@@ -1,6 +1,8 @@
 package com.asheef.talentflow.modules.auth.service;
 
 import com.asheef.talentflow.modules.auth.dto.CreatedSessionDto;
+import com.asheef.talentflow.modules.auth.dto.SessionDto;
+import com.asheef.talentflow.modules.auth.excpetion.InvalidRefreshTokenException;
 import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
@@ -83,6 +85,42 @@ class SessionServiceTest {
 
         assertTrue(expire > 0);
         assertTrue(expire <= 7);
+        redisTemplate.delete(sessionKey);
+        redisTemplate.delete(userSessionKey);
+        redisTemplate.delete(hashedTokenKey);
+    }
+
+    @Test
+    void validateRefreshTokenTest() throws NoSuchAlgorithmException {
+        Long userId = 101L;
+        String deviceInfo = "Mobile";
+
+        CreatedSessionDto session = sessionService.createSession(userId, deviceInfo);
+
+        String token = session.refreshToken();
+
+        assertThrows(InvalidRefreshTokenException.class, () -> sessionService.validateRefreshToken(null));
+        assertThrows(InvalidRefreshTokenException.class, () -> sessionService.validateRefreshToken(""));
+        assertThrows(InvalidRefreshTokenException.class, () -> sessionService.validateRefreshToken("token"));
+
+        SessionDto sessionDto = sessionService.validateRefreshToken(token);
+        assertEquals(userId, sessionDto.userId());
+        assertEquals(deviceInfo, sessionDto.deviceInfo());
+        assertEquals(session.sessionId(), sessionDto.sessionId());
+
+        String expectedHash = HexFormat.of().formatHex(
+                MessageDigest.getInstance("SHA-256")
+                        .digest(token.getBytes(StandardCharsets.UTF_8))
+        );
+
+        assertEquals(expectedHash, sessionDto.refreshTokenHash());
+        assertNotNull(sessionDto.createdAt());
+        assertNotNull(sessionDto.lastUsedAt());
+
+        String sessionKey = "talentflow:session:" + userId + ":" + session.sessionId();
+        String userSessionKey = "talentflow:user:sessions:" + userId;
+        String hashedTokenKey = "talentflow:refresh:" + expectedHash;
+
         redisTemplate.delete(sessionKey);
         redisTemplate.delete(userSessionKey);
         redisTemplate.delete(hashedTokenKey);
