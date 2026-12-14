@@ -59,6 +59,17 @@ class SessionServiceTest {
         assertEquals(64, hasRefresh.toString().length());
         assertNotEquals(session.refreshToken(), hasRefresh);
 
+
+        String hashedTokenKey = "talentflow:refresh:" + hasRefresh;
+        assertTrue(redisTemplate.hasKey(hashedTokenKey));
+        Object hashedTokenInRedis = redisTemplate.opsForValue().get(hashedTokenKey);
+        assertNotNull(hashedTokenInRedis);
+        assertEquals(userId + ":" + sessionId, hashedTokenInRedis);
+
+        Long expire1 = redisTemplate.getExpire(hashedTokenKey, TimeUnit.DAYS);
+        assertTrue(expire1 > 0);
+        assertTrue(expire1 <= 7);
+
         String expectedHash = HexFormat.of().formatHex(
                 MessageDigest.getInstance("SHA-256").digest(
                         session.refreshToken().getBytes(StandardCharsets.UTF_8)
@@ -74,5 +85,6 @@ class SessionServiceTest {
         assertTrue(expire <= 7);
         redisTemplate.delete(sessionKey);
         redisTemplate.delete(userSessionKey);
+        redisTemplate.delete(hashedTokenKey);
     }
 }

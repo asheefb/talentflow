@@ -39,4 +39,5 @@ public class Constant {
     public static final String APPROVED = "Approved";
     public static final String DEFAULT_PASSWORD = "ChangeMe++" ;
     public static final String DEFAULT_PHONE = "00000";
+    public static final String REFRESH_TOKEN = "Refresh token is invalid or expired";
 }
