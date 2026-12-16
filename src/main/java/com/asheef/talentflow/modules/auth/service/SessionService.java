@@ -152,4 +152,56 @@ public class SessionService {
 
         redisTemplate.opsForSet().remove(RedisConstants.USER_SESSION_PREFIX + userId, sessionId);
     }
+
+    public void logoutAll(Long userId) {
+        String userSessions = RedisConstants.USER_SESSION_PREFIX + userId;
+
+        Set<Object> members = redisTemplate.opsForSet().members(userSessions);
+
+        if (members == null || members.isEmpty()) {
+            return;
+        }
+
+        for (Object sessionId : members) {
+            String sessionKey = RedisConstants.SESSION_PREFIX + userId + ":" + sessionId;
+
+            Object refreshTokenHash = redisTemplate.opsForHash().get(sessionKey, "refreshTokenHash");
+            if (refreshTokenHash != null)
+                redisTemplate.delete(RedisConstants.REFRESH_PREFIX + refreshTokenHash);
+
+            redisTemplate.delete(sessionKey);
+        }
+
+        redisTemplate.delete(userSessions);
+    }
+
+
+    public List<SessionDto> getAllActiveSessions(Long userId) {
+
+        List<SessionDto> res = new ArrayList<>();
+        String userSessionsKey = RedisConstants.USER_SESSION_PREFIX + userId;
+
+        Set<Object> members = redisTemplate.opsForSet().members(userSessionsKey);
+
+        for (Object sessionId : members) {
+            String sessionKey = RedisConstants.SESSION_PREFIX + userId + ":" + sessionId;
+            HashOperations<String, Object, Object> ops = redisTemplate.opsForHash();
+            Map<Object, Object> entries = ops.entries(sessionKey);
+
+            if (entries.isEmpty()) {
+                continue;
+            }
+
+            res.add(new SessionDto(
+                    sessionId.toString(),
+                    userId,
+                    entries.get("refreshTokenHash").toString(),
+                    entries.get("deviceInfo").toString(),
+                    LocalDateTime.parse(entries.get("createdAt").toString()),
+                    LocalDateTime.parse(entries.get("lastUsedAt").toString())
+            ));
+
+        }
+        return res;
+    }
 }

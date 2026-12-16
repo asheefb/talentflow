@@ -4,8 +4,8 @@ import com.asheef.talentflow.common.constants.RedisConstants;
 import com.asheef.talentflow.modules.auth.dto.CreatedSessionDto;
 import com.asheef.talentflow.modules.auth.dto.SessionDto;
 import com.asheef.talentflow.modules.auth.excpetion.InvalidRefreshTokenException;
+import org.jspecify.annotations.NonNull;
 import org.junit.jupiter.api.AfterEach;
-import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;
@@ -16,7 +16,11 @@ import java.nio.charset.StandardCharsets;
 import java.security.MessageDigest;
 import java.security.NoSuchAlgorithmException;
 import java.util.HexFormat;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
 import java.util.concurrent.TimeUnit;
+import java.util.stream.Collectors;
 
 import static org.junit.jupiter.api.Assertions.*;
 
@@ -28,6 +32,15 @@ class SessionServiceTest {
 
     @Autowired
     private RedisTemplate<String, Object> redisTemplate;
+
+//    @AfterEach
+//    void cleanup() {
+//        redisTemplate.delete();
+//        redisTemplate.delete("talentflow:counter");
+//        redisTemplate.delete("talentflow:user:101:role");
+//        redisTemplate.delete("talentflow:employee:101");
+//        redisTemplate.delete("talentflow:notifications");
+//    }
 
     @Test
     void createSessionTest() throws NoSuchAlgorithmException {
@@ -232,5 +245,163 @@ class SessionServiceTest {
         assertThrows(InvalidRefreshTokenException.class, () -> sessionService.validateRefreshToken(mobileSession.refreshToken()));
 
         assertNotNull(sessionService.validateRefreshToken(laptopSession.refreshToken()));
+    }
+
+    @Test
+    void logoutAllTest() throws NoSuchAlgorithmException {
+
+        Long userId = 101L;
+        Long anotherUserId = 102L;
+
+        CreatedSessionDto mobileSession = sessionService.createSession(userId, "Mobile");
+        CreatedSessionDto laptopSession = sessionService.createSession(userId, "Laptop");
+        CreatedSessionDto tabletSession = sessionService.createSession(userId, "Tablet");
+
+        CreatedSessionDto anotherUserSession = sessionService.createSession(anotherUserId, "Mobile");
+        String mobileHash = hashToken(mobileSession.refreshToken());
+        String laptopHash = hashToken(laptopSession.refreshToken());
+        String tabletHash = hashToken(tabletSession.refreshToken());
+
+        sessionService.logoutAll(userId);
+
+        assertThrows(InvalidRefreshTokenException.class,
+                () -> sessionService.validateRefreshToken(mobileSession.refreshToken())
+        );
+
+        assertThrows(InvalidRefreshTokenException.class,
+                () -> sessionService.validateRefreshToken(laptopSession.refreshToken())
+        );
+
+        assertThrows(InvalidRefreshTokenException.class,
+                () -> sessionService.validateRefreshToken(tabletSession.refreshToken())
+        );
+
+        String mobileSessionKey = RedisConstants.SESSION_PREFIX + userId + ":" + mobileSession.sessionId();
+        String laptopSessionKey = RedisConstants.SESSION_PREFIX + userId + ":" + laptopSession.sessionId();
+        String tabletSessionKey = RedisConstants.SESSION_PREFIX + userId + ":" + tabletSession.sessionId();
+
+        assertFalse(redisTemplate.hasKey(mobileSessionKey));
+        assertFalse(redisTemplate.hasKey(laptopSessionKey));
+        assertFalse(redisTemplate.hasKey(tabletSessionKey));
+
+        assertFalse(redisTemplate.hasKey(RedisConstants.REFRESH_PREFIX + mobileHash));
+        assertFalse(redisTemplate.hasKey(RedisConstants.REFRESH_PREFIX + laptopHash));
+        assertFalse(redisTemplate.hasKey(RedisConstants.REFRESH_PREFIX + tabletHash));
+
+        String userSessionsKey = RedisConstants.USER_SESSION_PREFIX + userId;
+
+        assertFalse(redisTemplate.hasKey(userSessionsKey));
+
+        SessionDto anotherUserSessionDto = sessionService.validateRefreshToken(anotherUserSession.refreshToken());
+        assertEquals(anotherUserId, anotherUserSessionDto.userId());
+        assertEquals(anotherUserSession.sessionId(), anotherUserSessionDto.sessionId());
+
+        String anotherUserSessionKey = RedisConstants.SESSION_PREFIX + anotherUserId + ":" + anotherUserSession.sessionId();
+
+        String anotherUserSessionsKey = RedisConstants.USER_SESSION_PREFIX + anotherUserId;
+
+        redisTemplate.delete(anotherUserSessionKey);
+        redisTemplate.delete(anotherUserSessionsKey);
+        redisTemplate.delete(RedisConstants.REFRESH_PREFIX + hashToken(anotherUserSession.refreshToken()));
+    }
+
+    private String hashToken(String token) throws NoSuchAlgorithmException {
+
+        return HexFormat.of().formatHex(
+                MessageDigest.getInstance("SHA-256")
+                        .digest(token.getBytes(StandardCharsets.UTF_8))
+        );
+    }
+
+    @Test
+    void getAllActiveSessionsTest() throws NoSuchAlgorithmException {
+
+        Long userId = 101L;
+        String userSessionsKey = RedisConstants.USER_SESSION_PREFIX + userId;
+
+        redisTemplate.delete(userSessionsKey);
+
+        CreatedSessionDto mobileSession = sessionService.createSession(userId, "Mobile");
+        CreatedSessionDto laptopSession = sessionService.createSession(userId, "Laptop");
+        CreatedSessionDto tabSession = sessionService.createSession(userId, "Tab");
+
+        List<SessionDto> allActiveSessions = sessionService.getAllActiveSessions(userId);
+
+        assertEquals(3, allActiveSessions.size());
+
+        Set<String> devices = allActiveSessions.stream()
+                .map(SessionDto::deviceInfo)
+                .collect(Collectors.toSet());
+
+        assertEquals(Set.of("Mobile", "Laptop", "Tab"), devices);
+
+        for (SessionDto session : allActiveSessions) {
+            assertEquals(userId, session.userId());
+            assertNotNull(session.sessionId());
+            assertNotNull(session.createdAt());
+            assertNotNull(session.lastUsedAt());
+            assertNotNull(session.deviceInfo());
+        }
+
+        Set<Object> members = redisTemplate.opsForSet().members(userSessionsKey);
+
+        assertNotNull(members);
+        assertEquals(3, members.size());
+
+        for (Object sessionId : members) {
+            String sessionKey = RedisConstants.SESSION_PREFIX + userId + ":" + sessionId;
+            assertTrue(redisTemplate.hasKey(sessionKey));
+
+            Map<Object, Object> entries = redisTemplate.opsForHash().entries(sessionKey);
+
+            if (entries.isEmpty()) {
+                continue;
+            }
+
+            assertEquals(userId.toString(), entries.get("userId"));
+
+            Object refreshTokenHash = entries.get("refreshTokenHash");
+            Object deviceInfo = entries.get("deviceInfo");
+
+            if (deviceInfo.equals("Mobile")) {
+                assertEquals(hashToken(mobileSession.refreshToken()), refreshTokenHash);
+            } else if (deviceInfo.equals("Laptop")) {
+                assertEquals(hashToken(laptopSession.refreshToken()), refreshTokenHash);
+            } else if (deviceInfo.equals("Tab")) {
+                assertEquals(hashToken(tabSession.refreshToken()), refreshTokenHash);
+            }
+        }
+
+        String deletedSessionKey = RedisConstants.SESSION_PREFIX + userId + ":" + mobileSession.sessionId();
+
+        redisTemplate.delete(deletedSessionKey);
+
+        List<SessionDto> remainingSessions = sessionService.getAllActiveSessions(userId);
+
+        assertEquals(2, remainingSessions.size());
+
+        assertTrue(remainingSessions.stream().noneMatch(session -> session.sessionId().equals(mobileSession.sessionId())));
+
+        redisTemplate.delete(userSessionsKey);
+
+        List<SessionDto> emptySessions = sessionService.getAllActiveSessions(userId);
+
+        assertNotNull(emptySessions);
+        assertTrue(emptySessions.isEmpty());
+
+        String laptopKey = RedisConstants.SESSION_PREFIX + userId + ":" + laptopSession.sessionId();
+
+        String tabKey = RedisConstants.SESSION_PREFIX + userId + ":" + tabSession.sessionId();
+
+        redisTemplate.delete(laptopKey);
+        redisTemplate.delete(tabKey);
+
+        redisTemplate.delete(RedisConstants.REFRESH_PREFIX + hashToken(mobileSession.refreshToken()));
+
+        redisTemplate.delete(RedisConstants.REFRESH_PREFIX + hashToken(laptopSession.refreshToken()));
+
+        redisTemplate.delete(RedisConstants.REFRESH_PREFIX + hashToken(tabSession.refreshToken()));
+
+        redisTemplate.delete(userSessionsKey);
     }
 }
