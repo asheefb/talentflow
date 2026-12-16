@@ -7,6 +7,7 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 
 import java.time.LocalDateTime;
+import java.util.NoSuchElementException;
 import java.util.Objects;
 import java.util.Optional;
 import java.util.Set;
@@ -49,5 +50,10 @@ public class UserAccountService {
 
     public Optional<LoginUser> findByEmail(String email) {
         return loginUserRepository.findByEmail(email.trim().toLowerCase());
+    }
+
+    public LoginUser findById(Long userId) {
+        return loginUserRepository.findById(userId)
+                .orElseThrow(() -> new NoSuchElementException("User Not Found"));
     }
 }

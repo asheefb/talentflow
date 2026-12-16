@@ -6,15 +6,20 @@ import com.asheef.talentflow.modules.auth.security.CustomUserDetails;
 import com.asheef.talentflow.modules.verification.enums.OtpPurpose;
 import com.asheef.talentflow.modules.verification.service.OtpVerificationService;
 import com.asheef.talentflow.security.jwt.JwtService;
+import jakarta.validation.Valid;
+import org.springframework.boot.actuate.endpoint.SecurityContext;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
+import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.nio.file.AccessDeniedException;
 import java.security.NoSuchAlgorithmException;
+import java.util.Optional;
 
 @Service
 public class AuthService {
@@ -40,7 +45,7 @@ public class AuthService {
         this.sessionService = sessionService;
     }
 
-    public LoginUserResponse login(LoginRequestDto dto) {
+    public AuthenticationResponse login(LoginRequestDto dto) {
         UsernamePasswordAuthenticationToken upAuthToken = new UsernamePasswordAuthenticationToken(dto.getEmail(), dto.getPassword());
         try {
             Authentication authenticate = authenticationManager.authenticate(upAuthToken);
@@ -53,7 +58,7 @@ public class AuthService {
             CustomUserDetails userDetails = (CustomUserDetails) authenticate.getPrincipal();
 
             CreatedSessionDto session = sessionService.createSession(userDetails.getId(), dto.getDeviceInfo());
-            return new LoginUserResponse(accessToken, session.refreshToken(), "Bearer", tokenExpiration);
+            return new AuthenticationResponse(accessToken, session.refreshToken(), "Bearer", tokenExpiration);
 
         } catch (BadCredentialsException exception) {
 
@@ -97,5 +102,44 @@ public class AuthService {
         otpVerificationService.verifyOtp(loginUser.getEmail(), dto.getOtp(), OtpPurpose.PASSWORD_RESET);
 
         loginUser.setPassword(passwordEncoder.encode(dto.getNewPassword()));
+    }
+
+    public AuthenticationResponse refreshToken(RefreshTokenRequest request) throws NoSuchAlgorithmException {
+        SessionDto session = sessionService.validateRefreshToken(request.refreshToken());
+
+        LoginUser loginUser = userAccountService.findById(session.userId());
+        if (!loginUser.isActive()) {
+            throw new RuntimeException("Account is inactive");
+        }
+        String jwt = generateTokenForVerifiedUser(loginUser);
+        Long expiration = getTokenExpiration();
+
+        CreatedSessionDto createdSessionDto = sessionService.rotateRefreshToken(session);
+
+        return new AuthenticationResponse(jwt, createdSessionDto.refreshToken(), "Bearer", expiration);
+    }
+
+    public String logout(RefreshTokenRequest request) throws NoSuchAlgorithmException, AccessDeniedException {
+        SessionDto session = sessionService.validateRefreshToken(request.refreshToken());
+
+        CustomUserDetails userDetails =
+                (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+
+        if (!userDetails.getId().equals(session.userId())) {
+            throw new AccessDeniedException("Invalid session");
+        }
+
+        sessionService.logout(session.userId(), session.sessionId());
+        return "Logged out Successfully";
+    }
+
+    public String logoutAll() {
+        CustomUserDetails userDetails =
+                (CustomUserDetails) SecurityContextHolder.getContext().getAuthentication().getPrincipal();
+        Long userId = userDetails.getId();
+
+        sessionService.logoutAll(userId);
+
+        return "Logged out from all device";
     }
 }

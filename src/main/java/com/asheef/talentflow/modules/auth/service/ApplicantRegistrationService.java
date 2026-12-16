@@ -3,8 +3,8 @@ package com.asheef.talentflow.modules.auth.service;
 import com.asheef.talentflow.common.enums.Role;
 import com.asheef.talentflow.modules.auth.dto.AccountActivationRequestDto;
 import com.asheef.talentflow.modules.auth.dto.ApplicantRegistrationRequest;
+import com.asheef.talentflow.modules.auth.dto.AuthenticationResponse;
 import com.asheef.talentflow.modules.auth.dto.CreatedSessionDto;
-import com.asheef.talentflow.modules.auth.dto.LoginUserResponse;
 import com.asheef.talentflow.modules.auth.entity.LoginUser;
 import com.asheef.talentflow.modules.auth.repository.LoginUserRepository;
 import com.asheef.talentflow.modules.verification.enums.OtpPurpose;
@@ -48,7 +48,7 @@ public class ApplicantRegistrationService {
     }
 
     @Transactional
-    public LoginUserResponse activateAccount(AccountActivationRequestDto dto) throws NoSuchAlgorithmException {
+    public AuthenticationResponse activateAccount(AccountActivationRequestDto dto) throws NoSuchAlgorithmException {
 
         LoginUser loginUser = loginUserRepository.findByEmail(dto.getIdentifier())
                 .orElseThrow(() -> new RuntimeException("User Not Found"));
@@ -63,7 +63,7 @@ public class ApplicantRegistrationService {
 
         Long tokenExpiration = authService.getTokenExpiration();
         CreatedSessionDto session = sessionService.createSession(loginUser.getId(), dto.getDeviceInfo());
-        return new LoginUserResponse(token, session.refreshToken(), "Bearer", tokenExpiration);
+        return new AuthenticationResponse(token, session.refreshToken(), "Bearer", tokenExpiration);
     }
 
 }

@@ -1,6 +1,6 @@
 package com.asheef.talentflow.modules.auth.dto;
 
-public record LoginUserResponse(
+public record AuthenticationResponse(
         String accessToken,
         String refreshToken,
         String tokenType,

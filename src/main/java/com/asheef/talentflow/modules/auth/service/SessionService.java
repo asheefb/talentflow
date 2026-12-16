@@ -136,6 +136,17 @@ public class SessionService {
         return HexFormat.of().formatHex(digest);
     }
 
+    public String[] getSessionAndUserIdUsingRefreshToken(String refreshToken) {
+
+        String refreshKey = RedisConstants.REFRESH_PREFIX + refreshToken;
+        if (!redisTemplate.hasKey(refreshKey))
+            throw new RuntimeException("Invalid Refresh Token");
+        String userIdAndSession = redisTemplate.opsForValue().get(refreshToken).toString();
+
+        return userIdAndSession.split(":");
+
+    }
+
     public void logout(Long userId, String sessionId) {
 
         String sessionKey = RedisConstants.SESSION_PREFIX + userId + ":" + sessionId;

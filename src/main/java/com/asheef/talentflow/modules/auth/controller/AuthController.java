@@ -8,6 +8,9 @@ import com.asheef.talentflow.modules.verification.service.OtpVerificationService
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
+import java.nio.file.AccessDeniedException;
+import java.security.NoSuchAlgorithmException;
+
 @RestController
 @RequestMapping("/api/auth")
 public class AuthController {
@@ -22,8 +25,8 @@ public class AuthController {
     }
 
     @PostMapping("/login")
-    public ApiResponse<LoginUserResponse> login(@RequestBody LoginRequestDto dto) {
-        LoginUserResponse login = authService.login(dto);
+    public ApiResponse<AuthenticationResponse> login(@RequestBody LoginRequestDto dto) {
+        AuthenticationResponse login = authService.login(dto);
 
         return ApiResponse.ok(login);
     }
@@ -49,5 +52,23 @@ public class AuthController {
     public ApiResponse<String> resetPassword(@Valid @RequestBody ResetPasswordDto dto) {
         authService.resetPassword(dto);
         return ApiResponse.ok("Password reset successfully. Please log in again.");
+    }
+
+    @PostMapping("refresh")
+    public ApiResponse<AuthenticationResponse> refreshToken(@Valid @RequestBody RefreshTokenRequest request) throws NoSuchAlgorithmException {
+        return ApiResponse.ok(authService.refreshToken(request));
+    }
+
+    @PostMapping("logout")
+    public ApiResponse<String> logout(@Valid @RequestBody RefreshTokenRequest request) throws NoSuchAlgorithmException, AccessDeniedException {
+        String msg = authService.logout(request);
+        return ApiResponse.ok(msg);
+    }
+
+    @PostMapping("logout-all")
+    public ApiResponse<String> logoutAll() {
+        String msg = authService.logoutAll();
+
+        return ApiResponse.ok(msg);
     }
 }
