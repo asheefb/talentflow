@@ -1,7 +1,6 @@
 package com.asheef.talentflow.modules.auth.service;
 
-import com.asheef.talentflow.modules.auth.dto.LoginRequestDto;
-import com.asheef.talentflow.modules.auth.dto.ResetPasswordDto;
+import com.asheef.talentflow.modules.auth.dto.*;
 import com.asheef.talentflow.modules.auth.entity.LoginUser;
 import com.asheef.talentflow.modules.auth.security.CustomUserDetails;
 import com.asheef.talentflow.modules.verification.enums.OtpPurpose;
@@ -15,6 +14,8 @@ import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.NoSuchAlgorithmException;
+
 @Service
 public class AuthService {
 
@@ -27,30 +28,40 @@ public class AuthService {
     private final UserAccountService userAccountService;
     private final OtpVerificationService otpVerificationService;
     private final PasswordEncoder passwordEncoder;
+    private final SessionService sessionService;
 
-    public AuthService(AuthenticationManager authenticationManager, JwtService jwtService, LoginAttemptService loginAttemptService, UserAccountService userAccountService, OtpVerificationService otpVerificationService, PasswordEncoder passwordEncoder) {
+    public AuthService(AuthenticationManager authenticationManager, JwtService jwtService, LoginAttemptService loginAttemptService, UserAccountService userAccountService, OtpVerificationService otpVerificationService, PasswordEncoder passwordEncoder, SessionService sessionService) {
         this.authenticationManager = authenticationManager;
         this.jwtService = jwtService;
         this.loginAttemptService = loginAttemptService;
         this.userAccountService = userAccountService;
         this.otpVerificationService = otpVerificationService;
         this.passwordEncoder = passwordEncoder;
+        this.sessionService = sessionService;
     }
 
-    public String login(LoginRequestDto dto) {
+    public LoginUserResponse login(LoginRequestDto dto) {
         UsernamePasswordAuthenticationToken upAuthToken = new UsernamePasswordAuthenticationToken(dto.getEmail(), dto.getPassword());
         try {
             Authentication authenticate = authenticationManager.authenticate(upAuthToken);
 
             loginAttemptService.loginSucceeded(dto.getEmail());
 
-            return jwtService.generateToken(authenticate);
+            String accessToken = jwtService.generateToken(authenticate);
+            Long tokenExpiration = getTokenExpiration();
+
+            CustomUserDetails userDetails = (CustomUserDetails) authenticate.getPrincipal();
+
+            CreatedSessionDto session = sessionService.createSession(userDetails.getId(), dto.getDeviceInfo());
+            return new LoginUserResponse(accessToken, session.refreshToken(), "Bearer", tokenExpiration);
 
         } catch (BadCredentialsException exception) {
 
             loginAttemptService.loginFailed(dto.getEmail());
 
             throw exception;
+        } catch (NoSuchAlgorithmException e) {
+            throw new RuntimeException(e);
         }
     }
 

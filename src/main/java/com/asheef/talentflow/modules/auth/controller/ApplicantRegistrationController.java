@@ -8,6 +8,8 @@ import com.asheef.talentflow.modules.auth.service.ApplicantRegistrationService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;
 
+import java.security.NoSuchAlgorithmException;
+
 @RestController
 @RequestMapping("/api/auth/applicant")
 public class ApplicantRegistrationController {
@@ -27,7 +29,7 @@ public class ApplicantRegistrationController {
     }
 
     @PostMapping("/verify-email")
-    public ApiResponse<LoginUserResponse> verifyEmail(@Valid @RequestBody AccountActivationRequestDto dto) {
+    public ApiResponse<LoginUserResponse> verifyEmail(@Valid @RequestBody AccountActivationRequestDto dto) throws NoSuchAlgorithmException {
 
         LoginUserResponse response = applicantRegistrationService.activateAccount(dto);
 

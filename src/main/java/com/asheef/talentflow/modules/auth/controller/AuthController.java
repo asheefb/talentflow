@@ -23,10 +23,9 @@ public class AuthController {
 
     @PostMapping("/login")
     public ApiResponse<LoginUserResponse> login(@RequestBody LoginRequestDto dto) {
-        String token = authService.login(dto);
-        Long tokenExpiration = authService.getTokenExpiration();
-        LoginUserResponse response = new LoginUserResponse(token, "Bearer", tokenExpiration);
-        return ApiResponse.ok(response);
+        LoginUserResponse login = authService.login(dto);
+//
+        return ApiResponse.ok(login);
     }
 
     @PostMapping("/resend-otp")

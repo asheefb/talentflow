@@ -46,6 +46,10 @@ public class CustomUserDetails implements UserDetails {
         return loginUser.getEmail();
     }
 
+    public Long getId() {
+        return loginUser.getId();
+    }
+
     @Override
     public boolean isAccountNonExpired() {
         return true;
