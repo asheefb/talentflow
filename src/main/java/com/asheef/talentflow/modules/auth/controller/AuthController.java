@@ -24,7 +24,7 @@ public class AuthController {
     @PostMapping("/login")
     public ApiResponse<LoginUserResponse> login(@RequestBody LoginRequestDto dto) {
         LoginUserResponse login = authService.login(dto);
-//
+
         return ApiResponse.ok(login);
     }
 
