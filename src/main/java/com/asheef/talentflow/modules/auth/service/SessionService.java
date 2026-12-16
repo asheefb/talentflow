@@ -5,7 +5,6 @@ import com.asheef.talentflow.common.constants.RedisConstants;
 import com.asheef.talentflow.modules.auth.dto.CreatedSessionDto;
 import com.asheef.talentflow.modules.auth.dto.SessionDto;
 import com.asheef.talentflow.modules.auth.excpetion.InvalidRefreshTokenException;
-import org.jspecify.annotations.NonNull;
 import org.springframework.data.redis.core.HashOperations;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.stereotype.Service;
@@ -17,8 +16,6 @@ import java.security.SecureRandom;
 import java.time.Duration;
 import java.time.LocalDateTime;
 import java.util.*;
-
-import static java.awt.Color.red;
 
 @Service
 public class SessionService {
@@ -40,7 +37,6 @@ public class SessionService {
         String sessionKey = RedisConstants.SESSION_PREFIX + userId + ":" + sessionId;
         String userSessionKey = RedisConstants.USER_SESSION_PREFIX + userId;
         String hashedTokenKey = RedisConstants.REFRESH_PREFIX + hashedRefreshToken;
-//        SessionDto session = new SessionDto(sessionId, userId, hashedRefreshToken, deviceInfo, now, null);
 
         Map<String, String> map = new HashMap<>();
         map.put("sessionId", sessionId);
@@ -82,12 +78,18 @@ public class SessionService {
             throw new InvalidRefreshTokenException("Session is invalid or expired");
         }
 
+        if (sessionData.get("userId") == null || sessionData.get("sessionId") == null
+                || sessionData.get("refreshTokenHash") == null
+                || sessionData.get("createdAt") == null || sessionData.get("lastUsedAt") == null) {
+            throw new InvalidRefreshTokenException("Session data is invalid");
+        }
+
         Long userId = Long.parseLong(sessionData.get("userId").toString());
         String sessionId = sessionData.get("sessionId").toString();
 
         Object storedHash = sessionData.get("refreshTokenHash");
 
-        if (storedHash == null || !hashedToken.equals(storedHash.toString())) {
+        if (!hashedToken.equals(storedHash.toString())) {
             throw new InvalidRefreshTokenException("Refresh token is invalid");
         }
 
@@ -136,30 +138,17 @@ public class SessionService {
         return HexFormat.of().formatHex(digest);
     }
 
-    public String[] getSessionAndUserIdUsingRefreshToken(String refreshToken) {
-
-        String refreshKey = RedisConstants.REFRESH_PREFIX + refreshToken;
-        if (!redisTemplate.hasKey(refreshKey))
-            throw new RuntimeException("Invalid Refresh Token");
-        String userIdAndSession = redisTemplate.opsForValue().get(refreshToken).toString();
-
-        return userIdAndSession.split(":");
-
-    }
-
     public void logout(Long userId, String sessionId) {
 
         String sessionKey = RedisConstants.SESSION_PREFIX + userId + ":" + sessionId;
 
         Object refreshTokenHash = redisTemplate.opsForHash().get(sessionKey, "refreshTokenHash");
 
-        if (refreshTokenHash == null) {
-            return;
+        if (refreshTokenHash != null) {
+            redisTemplate.delete(RedisConstants.REFRESH_PREFIX + refreshTokenHash);
         }
 
         redisTemplate.delete(sessionKey);
-
-        redisTemplate.delete(RedisConstants.REFRESH_PREFIX + refreshTokenHash);
 
         redisTemplate.opsForSet().remove(RedisConstants.USER_SESSION_PREFIX + userId, sessionId);
     }
@@ -194,12 +183,17 @@ public class SessionService {
 
         Set<Object> members = redisTemplate.opsForSet().members(userSessionsKey);
 
+        if (members == null || members.isEmpty()) {
+            return res;
+        }
+
         for (Object sessionId : members) {
             String sessionKey = RedisConstants.SESSION_PREFIX + userId + ":" + sessionId;
             HashOperations<String, Object, Object> ops = redisTemplate.opsForHash();
             Map<Object, Object> entries = ops.entries(sessionKey);
 
             if (entries.isEmpty()) {
+                redisTemplate.opsForSet().remove(userSessionsKey, sessionId);
                 continue;
             }
 
@@ -207,7 +201,7 @@ public class SessionService {
                     sessionId.toString(),
                     userId,
                     entries.get("refreshTokenHash").toString(),
-                    entries.get("deviceInfo").toString(),
+                    entries.get("deviceInfo") == null ? null : entries.get("deviceInfo").toString(),
                     LocalDateTime.parse(entries.get("createdAt").toString()),
                     LocalDateTime.parse(entries.get("lastUsedAt").toString())
             ));
