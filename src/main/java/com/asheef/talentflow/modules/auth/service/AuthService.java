@@ -6,22 +6,19 @@ import com.asheef.talentflow.modules.auth.security.CustomUserDetails;
 import com.asheef.talentflow.modules.verification.enums.OtpPurpose;
 import com.asheef.talentflow.modules.verification.service.OtpVerificationService;
 import com.asheef.talentflow.security.jwt.JwtService;
-import jakarta.validation.Valid;
-import org.springframework.boot.actuate.endpoint.SecurityContext;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.BadCredentialsException;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.security.core.Authentication;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.access.AccessDeniedException;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.nio.file.AccessDeniedException;
 import java.security.NoSuchAlgorithmException;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 @Service
 public class AuthService {
@@ -104,14 +101,19 @@ public class AuthService {
         otpVerificationService.verifyOtp(loginUser.getEmail(), dto.getOtp(), OtpPurpose.PASSWORD_RESET);
 
         loginUser.setPassword(passwordEncoder.encode(dto.getNewPassword()));
+
+        sessionService.logoutAll(loginUser.getId());
     }
 
     public AuthenticationResponse refreshToken(RefreshTokenRequest request) throws NoSuchAlgorithmException {
         SessionDto session = sessionService.validateRefreshToken(request.refreshToken());
 
         LoginUser loginUser = userAccountService.findById(session.userId());
-        if (!loginUser.isActive()) {
-            throw new RuntimeException("Account is inactive");
+
+        CustomUserDetails userDetails = new CustomUserDetails(loginUser);
+
+        if (!userDetails.isEnabled() || !userDetails.isAccountNonLocked() || !userDetails.isAccountNonExpired() || !userDetails.isCredentialsNonExpired()) {
+            throw new RuntimeException("Account is not eligible for authentication");
         }
         String jwt = generateTokenForVerifiedUser(loginUser);
         Long expiration = getTokenExpiration();
