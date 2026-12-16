@@ -373,19 +373,16 @@ class SessionServiceTest {
         }
 
         String deletedSessionKey = RedisConstants.SESSION_PREFIX + userId + ":" + mobileSession.sessionId();
-
         redisTemplate.delete(deletedSessionKey);
 
         List<SessionDto> remainingSessions = sessionService.getAllActiveSessions(userId);
 
         assertEquals(2, remainingSessions.size());
-
         assertTrue(remainingSessions.stream().noneMatch(session -> session.sessionId().equals(mobileSession.sessionId())));
 
         redisTemplate.delete(userSessionsKey);
 
         List<SessionDto> emptySessions = sessionService.getAllActiveSessions(userId);
-
         assertNotNull(emptySessions);
         assertTrue(emptySessions.isEmpty());
 
@@ -395,13 +392,9 @@ class SessionServiceTest {
 
         redisTemplate.delete(laptopKey);
         redisTemplate.delete(tabKey);
-
         redisTemplate.delete(RedisConstants.REFRESH_PREFIX + hashToken(mobileSession.refreshToken()));
-
         redisTemplate.delete(RedisConstants.REFRESH_PREFIX + hashToken(laptopSession.refreshToken()));
-
         redisTemplate.delete(RedisConstants.REFRESH_PREFIX + hashToken(tabSession.refreshToken()));
-
         redisTemplate.delete(userSessionsKey);
     }
 }
