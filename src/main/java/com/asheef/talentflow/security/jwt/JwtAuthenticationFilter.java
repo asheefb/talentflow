@@ -43,7 +43,10 @@ public class JwtAuthenticationFilter extends OncePerRequestFilter {
 
         boolean tokenValid = jwtService.isTokenValid(token, userDetails);
 
-        if (tokenValid) {
+        if (tokenValid &&
+                userDetails.isEnabled() && userDetails.isAccountNonLocked() && userDetails.isAccountNonExpired() &&
+                userDetails.isCredentialsNonExpired()
+        ) {
             UsernamePasswordAuthenticationToken authToken = new UsernamePasswordAuthenticationToken(userDetails, null, userDetails.getAuthorities());
             authToken.setDetails(new WebAuthenticationDetailsSource().buildDetails(request));
 
