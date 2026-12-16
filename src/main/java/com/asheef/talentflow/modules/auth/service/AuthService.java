@@ -19,6 +19,8 @@ import org.springframework.transaction.annotation.Transactional;
 
 import java.nio.file.AccessDeniedException;
 import java.security.NoSuchAlgorithmException;
+import java.util.ArrayList;
+import java.util.List;
 import java.util.Optional;
 
 @Service
@@ -141,5 +143,25 @@ public class AuthService {
         sessionService.logoutAll(userId);
 
         return "Logged out from all device";
+    }
+
+    public List<ActiveSessionResponse> getAllActiveSessions() {
+        List<ActiveSessionResponse> activeSessions = new ArrayList<>();
+        CustomUserDetails userDetails = (CustomUserDetails) SecurityContextHolder.getContext()
+                .getAuthentication().getPrincipal();
+        Long userId = userDetails.getId();
+
+        List<SessionDto> allActiveSessions = sessionService.getAllActiveSessions(userId);
+
+        allActiveSessions.forEach(session -> {
+            activeSessions.add(new ActiveSessionResponse(
+                    session.sessionId(),
+                    session.deviceInfo(),
+                    session.createdAt(),
+                    session.lastUsedAt())
+            );
+        });
+
+        return activeSessions;
     }
 }

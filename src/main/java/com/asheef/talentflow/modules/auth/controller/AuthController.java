@@ -10,6 +10,7 @@ import org.springframework.web.bind.annotation.*;
 
 import java.nio.file.AccessDeniedException;
 import java.security.NoSuchAlgorithmException;
+import java.util.List;
 
 @RestController
 @RequestMapping("/api/auth")
@@ -70,5 +71,12 @@ public class AuthController {
         String msg = authService.logoutAll();
 
         return ApiResponse.ok(msg);
+    }
+
+    @GetMapping("sessions")
+    public ApiResponse<List<ActiveSessionResponse>> getAllActiveSessions() {
+        List<ActiveSessionResponse> activeSessions = authService.getAllActiveSessions();
+
+        return ApiResponse.ok(activeSessions);
     }
 }
