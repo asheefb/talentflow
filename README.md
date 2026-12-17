@@ -1,3 +1,18 @@
+    Java Entity
+        |
+        v
+    Design database changes
+        |
+        v
+    Create Flyway SQL migration
+        |
+        v
+    Flyway updates MySQL
+        |
+        v
+    Hibernate validates mappings
+
+## Auth Module
 ### 1. Login Flow
 
         Client
@@ -109,3 +124,67 @@ Redis
             | Contains session details
             v
     Validate refreshTokenHash
+
+
+
+## Employee Module
+            HR LOGIN
+                |
+                v
+         Create Job Draft
+                |
+                v
+       Enter Basic Job Details
+                |
+                v
+          AI Integration
+                |
+                v
+     Generate / Suggest:
+       - Job Description
+       - Roles & Responsibilities
+       - Required Skills
+       - Preferred Skills
+       - Experience Requirements
+                |
+                v
+          HR Reviews JD
+                |
+                v
+          Save Job Draft
+                |
+                v
+         Publish Job Opening
+                |
+                v
+       Public Job Portal
+                |
+                v
+       Candidates Apply
+                |
+                v
+       Resume Upload (S3)
+                |
+                v
+       Resume Parsing
+                |
+                v
+       AI Candidate Matching
+                |
+                v
+       Candidate Ranking
+                |
+                v
+       HR Shortlisting
+                |
+                v
+       Interview Management
+                |
+                v
+       Candidate Selection
+                |
+                v
+          Offer Management
+                |
+                v
+       Employee Onboarding
