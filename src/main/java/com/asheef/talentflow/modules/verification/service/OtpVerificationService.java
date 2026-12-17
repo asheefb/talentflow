@@ -45,22 +45,33 @@ public class OtpVerificationService {
         String otp = generateOtp(6);
         saveOtp(otp, identifier, purpose);
 
+        String subject;
+        String message;
+
+        if (purpose == OtpPurpose.EMAIL_VERIFICATION) {
+            subject = "Email OTP Verification";
+            message = "Your email verification OTP is:";
+        } else {
+            subject = "Password Reset OTP";
+            message = "Your password reset OTP is:";
+        }
+
         String body = """
                 Hello,
                 
-                Thank you for registering with TalentFlow!
+                Thank you for using TalentFlow!
                 
-                Your email verification OTP is: %s
+                %s %s
                 
-                This OTP is valid for 5 minutes. Please do not share it with anyone.
+                This OTP is valid for %d minutes. Please do not share it with anyone.
                 
-                If you didn't request this verification, you can safely ignore this email.
+                If you didn't request this, you can safely ignore this email.
                 
                 Regards,
                 TalentFlow Team
-                """.formatted(otp);
+                """.formatted(message, otp, expirySeconds / 60);
 
-        emailService.sendPlainMail(identifier, "Email OTP Verification", body);
+        emailService.sendPlainMail(identifier, subject, body);
     }
 
     public String generateOtp(int length) {
@@ -111,15 +122,15 @@ public class OtpVerificationService {
     @Transactional(noRollbackFor = InvalidOtpException.class)
     public void verifyOtp(String identifier, String submittedOtp, OtpPurpose purpose) {
 
+        if (submittedOtp == null || submittedOtp.isBlank()) {
+            throw new InvalidOtpException("Invalid OTP");
+        }
+
         OtpVerification otpVerification = otpVerificationRepository
                 .findTopByIdentifierAndPurposeOrderByCreatedAtDesc(identifier, purpose)
                 .orElseThrow(() -> new RuntimeException("No active OTP found. Please request a new OTP."));
 
         LocalDateTime now = LocalDateTime.now();
-
-        System.out.println("OTP ID: " + otpVerification.getId());
-        System.out.println("Expiry: " + otpVerification.getExpiresAt());
-        System.out.println("Current: " + LocalDateTime.now());
 
         if (otpVerification.isUsed()) {
             throw new RuntimeException("OTP already used. Please request a new one.");

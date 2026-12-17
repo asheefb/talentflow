@@ -15,4 +15,7 @@ public class AccountActivationRequestDto {
 
     @NotBlank(message = "OTP is required")
     private String otp;
+
+    @NotBlank(message = "Device Info is required")
+    private String deviceInfo;
 }

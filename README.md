@@ -96,3 +96,16 @@ Backend:
 - Deletes all corresponding session keys.
 - Deletes the user's session Set.
   All refresh sessions are revoked.
+
+
+Redis
+
+    talentflow:refresh:{hashedToken}
+            |
+            | Returns userId:sessionId
+            v
+    talentflow:session:{userId}:{sessionId}
+            |
+            | Contains session details
+            v
+    Validate refreshTokenHash

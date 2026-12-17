@@ -3,16 +3,16 @@ package com.asheef.talentflow.modules.auth.service;
 import com.asheef.talentflow.common.enums.Role;
 import com.asheef.talentflow.modules.auth.dto.AccountActivationRequestDto;
 import com.asheef.talentflow.modules.auth.dto.ApplicantRegistrationRequest;
-import com.asheef.talentflow.modules.auth.dto.LoginUserResponse;
+import com.asheef.talentflow.modules.auth.dto.AuthenticationResponse;
+import com.asheef.talentflow.modules.auth.dto.CreatedSessionDto;
 import com.asheef.talentflow.modules.auth.entity.LoginUser;
 import com.asheef.talentflow.modules.auth.repository.LoginUserRepository;
 import com.asheef.talentflow.modules.verification.enums.OtpPurpose;
 import com.asheef.talentflow.modules.verification.service.OtpVerificationService;
-import com.asheef.talentflow.security.jwt.JwtService;
-import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.security.NoSuchAlgorithmException;
 import java.time.LocalDateTime;
 
 @Service
@@ -25,13 +25,15 @@ public class ApplicantRegistrationService {
 
     private final AuthService authService;
 
+    private final SessionService sessionService;
 
-    public ApplicantRegistrationService(UserAccountService userAccountService, OtpVerificationService otpVerificationService, LoginUserRepository loginUserRepository, AuthService authService) {
+    public ApplicantRegistrationService(UserAccountService userAccountService, OtpVerificationService otpVerificationService, LoginUserRepository loginUserRepository, AuthService authService, SessionService sessionService) {
         this.userAccountService = userAccountService;
         this.otpVerificationService = otpVerificationService;
         this.loginUserRepository = loginUserRepository;
 
         this.authService = authService;
+        this.sessionService = sessionService;
     }
 
     @Transactional
@@ -46,7 +48,7 @@ public class ApplicantRegistrationService {
     }
 
     @Transactional
-    public LoginUserResponse activateAccount(AccountActivationRequestDto dto) {
+    public AuthenticationResponse activateAccount(AccountActivationRequestDto dto) throws NoSuchAlgorithmException {
 
         LoginUser loginUser = loginUserRepository.findByEmail(dto.getIdentifier())
                 .orElseThrow(() -> new RuntimeException("User Not Found"));
@@ -60,7 +62,8 @@ public class ApplicantRegistrationService {
         String token = authService.generateTokenForVerifiedUser(loginUser);
 
         Long tokenExpiration = authService.getTokenExpiration();
-        return new LoginUserResponse(token, "Bearer", tokenExpiration);
+        CreatedSessionDto session = sessionService.createSession(loginUser.getId(), dto.getDeviceInfo());
+        return new AuthenticationResponse(token, session.refreshToken(), "Bearer", tokenExpiration);
     }
 
 }
