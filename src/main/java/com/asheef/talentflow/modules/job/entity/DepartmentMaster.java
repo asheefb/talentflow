@@ -3,6 +3,7 @@ package com.asheef.talentflow.modules.job.entity;
 import com.asheef.talentflow.modules.auth.entity.LoginUser;
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
@@ -11,6 +12,7 @@ import java.time.LocalDateTime;
 @Table(name = "department_master")
 @Getter
 @Setter
+@NoArgsConstructor
 public class DepartmentMaster {
 
     @Id
@@ -42,4 +44,11 @@ public class DepartmentMaster {
 
     @Column(name = "updated_at", nullable = false, insertable = false, updatable = false)
     private LocalDateTime updatedAt;
+
+    public DepartmentMaster(String departmentName, String departmentCode, String description, LoginUser createdBy) {
+        this.departmentName = departmentName;
+        this.departmentCode = departmentCode;
+        this.description = description;
+        this.createdBy = createdBy;
+    }
 }

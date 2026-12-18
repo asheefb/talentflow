@@ -3,6 +3,7 @@ package com.asheef.talentflow.modules.job.entity;
 import com.asheef.talentflow.modules.auth.entity.LoginUser;
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
@@ -11,6 +12,7 @@ import java.time.LocalDateTime;
 @Table(name = "role_master")
 @Getter
 @Setter
+@NoArgsConstructor
 public class RoleMaster {
 
     @Id
@@ -42,4 +44,12 @@ public class RoleMaster {
 
     @Column(name = "updated_at", nullable = false, insertable = false, updatable = false)
     private LocalDateTime updatedAt;
+
+
+    public RoleMaster(String roleName, String roleCode, String description, LoginUser createdBy) {
+        this.roleName = roleName;
+        this.roleCode = roleCode;
+        this.description = description;
+        this.createdBy = createdBy;
+    }
 }
