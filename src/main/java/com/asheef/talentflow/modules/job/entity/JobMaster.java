@@ -5,6 +5,7 @@ import com.asheef.talentflow.modules.job.enums.EmploymentType;
 import com.asheef.talentflow.modules.job.enums.JobStatus;
 import jakarta.persistence.*;
 import lombok.Getter;
+import lombok.NoArgsConstructor;
 import lombok.Setter;
 
 import java.time.LocalDateTime;
@@ -13,6 +14,7 @@ import java.time.LocalDateTime;
 @Table(name = "job_master")
 @Getter
 @Setter
+@NoArgsConstructor
 public class JobMaster {
 
     @Id
@@ -66,4 +68,19 @@ public class JobMaster {
 
     @Column(name = "updated_at", nullable = false, insertable = false, updatable = false)
     private LocalDateTime updatedAt;
+
+
+    public JobMaster(RoleMaster role, DepartmentMaster department, String description, String responsibilities, String requirements, Integer experienceMin, Integer experienceMax, EmploymentType employmentType, String location, JobStatus status, LoginUser createdBy) {
+        this.role = role;
+        this.department = department;
+        this.description = description.trim();
+        this.responsibilities = responsibilities.trim();
+        this.requirements = requirements.trim();
+        this.experienceMin = experienceMin;
+        this.experienceMax = experienceMax;
+        this.employmentType = employmentType;
+        this.location = location.trim();
+        this.status = status;
+        this.createdBy = createdBy;
+    }
 }
