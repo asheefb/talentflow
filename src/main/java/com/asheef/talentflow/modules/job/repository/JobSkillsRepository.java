@@ -7,7 +7,9 @@ import java.util.List;
 
 public interface JobSkillsRepository extends JpaRepository<JobSkills, Long> {
 
-    List<JobSkills> findByJobId(Long jobId);
+    List<JobSkills> findByJob_Id(Long jobId);
 
-    List<JobSkills> findBySkillId(Long skillId);
+    List<JobSkills> findBySkill_Id(Long skillId);
+
+    boolean existsByJob_IdAndSkill_Id(Long jobId, Long skillId);
 }

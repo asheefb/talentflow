@@ -10,7 +10,7 @@ public interface JobMasterRepository extends JpaRepository<JobMaster, Long> {
 
     List<JobMaster> findByStatus(JobStatus status);
 
-    List<JobMaster> findByRoleId(Long roleId);
+    List<JobMaster> findByRole_Id(Long roleId);
 
-    List<JobMaster> findByDepartmentId(Long departmentId);
+    List<JobMaster> findByDepartment_Id(Long departmentId);
 }
