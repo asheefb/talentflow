@@ -23,7 +23,6 @@ public class JobSpecification {
             if (request.getDepartment() != null && !request.getDepartment().isEmpty())
                 predicates.add(root.get("department").get("id").in(request.getDepartment()));
 
-
             if (request.getLocation() != null) {
                 String location = request.getLocation().trim();
                 if (!location.isBlank())
@@ -39,11 +38,15 @@ public class JobSpecification {
                 predicates.add(root.get("status").in(request.getJobStatuses()));
 
             if (request.getExperienceMin() != null) {
-                predicates.add(criteriaBuilder.ge(root.get("experienceMin"), request.getExperienceMin()));
+                predicates.add(criteriaBuilder.or(
+                        criteriaBuilder.isNull(root.get("experienceMax")),
+                        criteriaBuilder.greaterThanOrEqualTo(root.get("experienceMax"), request.getExperienceMin())
+                ));
             }
 
             if (request.getExperienceMax() != null) {
-                predicates.add(criteriaBuilder.le(root.get("experienceMax"), request.getExperienceMax()));
+                predicates.add(criteriaBuilder.lessThanOrEqualTo(
+                        root.get("experienceMin"), request.getExperienceMax()));
             }
 
             return criteriaBuilder.and(
