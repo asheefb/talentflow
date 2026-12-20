@@ -3,8 +3,11 @@ package com.asheef.talentflow.modules.job.controller;
 import com.asheef.talentflow.common.api.ApiResponse;
 import com.asheef.talentflow.modules.job.dto.DepartmentRequest;
 import com.asheef.talentflow.modules.job.dto.DepartmentResponse;
+import com.asheef.talentflow.modules.job.dto.DepartmentSearchRequest;
 import com.asheef.talentflow.modules.job.service.DepartmentMasterService;
 import jakarta.validation.Valid;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -51,5 +54,12 @@ public class DepartmentMasterController {
 
         return ApiResponse.ok(
                 isActive ? "Department activated successfully" : "Department deactivated successfully");
+    }
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<Page<DepartmentResponse>>> getAllDepartments(
+            @ParameterObject @ModelAttribute DepartmentSearchRequest request) {
+
+        return ResponseEntity.ok(ApiResponse.ok(departmentMasterService.getAllDepartments(request)));
     }
 }

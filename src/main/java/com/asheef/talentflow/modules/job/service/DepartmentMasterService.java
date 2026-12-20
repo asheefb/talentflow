@@ -1,14 +1,22 @@
 package com.asheef.talentflow.modules.job.service;
 
+import com.asheef.talentflow.common.pagination.PaginationUtils;
 import com.asheef.talentflow.modules.auth.entity.LoginUser;
 import com.asheef.talentflow.modules.auth.repository.LoginUserRepository;
 import com.asheef.talentflow.modules.auth.security.CustomUserDetails;
 import com.asheef.talentflow.modules.job.dto.DepartmentRequest;
 import com.asheef.talentflow.modules.job.dto.DepartmentResponse;
+import com.asheef.talentflow.modules.job.dto.DepartmentSearchRequest;
 import com.asheef.talentflow.modules.job.entity.DepartmentMaster;
 import com.asheef.talentflow.modules.job.repository.DepartmentMasterRepository;
+import com.asheef.talentflow.modules.job.specification.DepartmentSpecification;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+
+import java.util.Set;
 
 @Service
 public class DepartmentMasterService {
@@ -16,6 +24,14 @@ public class DepartmentMasterService {
     private final DepartmentMasterRepository departmentMasterRepository;
 
     private final LoginUserRepository loginUserRepository;
+
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
+            "id",
+            "departmentName",
+            "departmentCode",
+            "createdAt",
+            "updatedAt"
+    );
 
     public DepartmentMasterService(DepartmentMasterRepository departmentMasterRepository, LoginUserRepository loginUserRepository) {
         this.departmentMasterRepository = departmentMasterRepository;
@@ -45,13 +61,7 @@ public class DepartmentMasterService {
 
         DepartmentMaster savedDepartment = departmentMasterRepository.save(departmentMaster);
 
-        return new DepartmentResponse(
-                savedDepartment.getId(),
-                savedDepartment.getDepartmentName(),
-                savedDepartment.getDepartmentCode(),
-                savedDepartment.getDescription(),
-                savedDepartment.getIsActive()
-        );
+        return mapToResponse(savedDepartment);
     }
 
     public DepartmentResponse getDepartmentById(Long id) {
@@ -59,13 +69,7 @@ public class DepartmentMasterService {
         DepartmentMaster department = departmentMasterRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Department not found"));
 
-        return new DepartmentResponse(
-                department.getId(),
-                department.getDepartmentName(),
-                department.getDepartmentCode(),
-                department.getDescription(),
-                department.getIsActive()
-        );
+        return mapToResponse(department);
     }
 
     public DepartmentResponse updateDepartment(Long id, DepartmentRequest request) {
@@ -98,13 +102,7 @@ public class DepartmentMasterService {
 
         DepartmentMaster updatedDepartment = departmentMasterRepository.save(department);
 
-        return new DepartmentResponse(
-                updatedDepartment.getId(),
-                updatedDepartment.getDepartmentName(),
-                updatedDepartment.getDepartmentCode(),
-                updatedDepartment.getDescription(),
-                updatedDepartment.getIsActive()
-        );
+        return mapToResponse(updatedDepartment);
     }
 
     public void updateDepartmentStatus(Long id, Boolean isActive) {
@@ -126,5 +124,32 @@ public class DepartmentMasterService {
         department.setModifiedBy(loggedInUser);
 
         departmentMasterRepository.save(department);
+    }
+
+    public Page<DepartmentResponse> getAllDepartments(DepartmentSearchRequest request) {
+
+        Pageable pageable = PaginationUtils.createPageable(
+                request.getPage(),
+                request.getSize(),
+                request.getSortBy(),
+                request.getDirection(),
+                ALLOWED_SORT_FIELDS
+        );
+
+        Specification<DepartmentMaster> specification =
+                DepartmentSpecification.filterBy(request);
+
+        return departmentMasterRepository.findAll(specification, pageable)
+                .map(this::mapToResponse);
+    }
+
+    private DepartmentResponse mapToResponse(DepartmentMaster department) {
+        return new DepartmentResponse(
+                department.getId(),
+                department.getDepartmentName(),
+                department.getDepartmentCode(),
+                department.getDescription(),
+                department.getIsActive()
+        );
     }
 }
