@@ -1,27 +1,33 @@
 package com.asheef.talentflow.modules.job.service;
 
+import com.asheef.talentflow.common.pagination.PaginationUtils;
 import com.asheef.talentflow.modules.auth.entity.LoginUser;
 import com.asheef.talentflow.modules.auth.repository.LoginUserRepository;
 import com.asheef.talentflow.modules.auth.security.CustomUserDetails;
 import com.asheef.talentflow.modules.job.dto.RoleRequest;
 import com.asheef.talentflow.modules.job.dto.RoleResponse;
+import com.asheef.talentflow.modules.job.dto.RoleSearchRequest;
 import com.asheef.talentflow.modules.job.entity.RoleMaster;
 import com.asheef.talentflow.modules.job.repository.RoleMasterRepository;
-import jakarta.validation.Valid;
+import com.asheef.talentflow.modules.job.specification.RoleSpecification;
+import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
 
+import java.util.Set;
+
 @Service
+@RequiredArgsConstructor
 public class RoleMasterService {
 
     private final RoleMasterRepository roleMasterRepository;
 
     private final LoginUserRepository loginUserService;
 
-    public RoleMasterService(RoleMasterRepository roleMasterRepository, LoginUserRepository loginUserService) {
-        this.roleMasterRepository = roleMasterRepository;
-        this.loginUserService = loginUserService;
-    }
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of("id", "roleName", "roleCode", "createdAt", "updatedAt");
 
     public RoleResponse createRole(RoleRequest request) {
 
@@ -44,13 +50,7 @@ public class RoleMasterService {
         RoleMaster roleMaster = new RoleMaster(roleName, roleCode, description, loggedInUser);
         RoleMaster savedRole = roleMasterRepository.save(roleMaster);
 
-        return new RoleResponse(
-                savedRole.getId(),
-                savedRole.getRoleName(),
-                savedRole.getRoleCode(),
-                savedRole.getDescription(),
-                savedRole.getIsActive()
-        );
+        return mapToResponse(savedRole);
     }
 
     public RoleResponse getRoleById(Long id) {
@@ -58,13 +58,7 @@ public class RoleMasterService {
         RoleMaster roleMaster = roleMasterRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Role not found"));
 
-        return new RoleResponse(
-                roleMaster.getId(),
-                roleMaster.getRoleName(),
-                roleMaster.getRoleCode(),
-                roleMaster.getDescription(),
-                roleMaster.getIsActive()
-        );
+        return mapToResponse(roleMaster);
     }
 
     public RoleResponse updateRole(Long id, RoleRequest request) {
@@ -97,13 +91,7 @@ public class RoleMasterService {
 
         RoleMaster updatedRole = roleMasterRepository.save(roleMaster);
 
-        return new RoleResponse(
-                updatedRole.getId(),
-                updatedRole.getRoleName(),
-                updatedRole.getRoleCode(),
-                updatedRole.getDescription(),
-                updatedRole.getIsActive()
-        );
+        return mapToResponse(updatedRole);
     }
 
     public void updateRoleStatus(Long id, Boolean isActive) {
@@ -125,5 +113,30 @@ public class RoleMasterService {
         roleMaster.setModifiedBy(loggedInUser);
 
         roleMasterRepository.save(roleMaster);
+    }
+
+    public Page<RoleResponse> getAllRoles(RoleSearchRequest request) {
+        Pageable pageable = PaginationUtils.createPageable(
+                request.getPage(), request.getSize(),
+                request.getSortBy(), request.getDirection(),
+                ALLOWED_SORT_FIELDS
+        );
+
+        Specification<RoleMaster> specification =
+                RoleSpecification.filterBy(request.getRoleName(), request.getIsActive());
+
+        return roleMasterRepository.findAll(specification, pageable)
+                .map(this::mapToResponse);
+    }
+
+
+    private RoleResponse mapToResponse(RoleMaster roleMaster) {
+        return new RoleResponse(
+                roleMaster.getId(),
+                roleMaster.getRoleName(),
+                roleMaster.getRoleCode(),
+                roleMaster.getDescription(),
+                roleMaster.getIsActive()
+        );
     }
 }
