@@ -1,15 +1,23 @@
 package com.asheef.talentflow.modules.job.service;
 
+import com.asheef.talentflow.common.pagination.PaginationUtils;
 import com.asheef.talentflow.modules.auth.entity.LoginUser;
 import com.asheef.talentflow.modules.auth.repository.LoginUserRepository;
 import com.asheef.talentflow.modules.auth.security.CustomUserDetails;
 import com.asheef.talentflow.modules.job.dto.SkillRequest;
 import com.asheef.talentflow.modules.job.dto.SkillResponse;
+import com.asheef.talentflow.modules.job.dto.SkillsSearchRequest;
 import com.asheef.talentflow.modules.job.entity.SkillsMaster;
 import com.asheef.talentflow.modules.job.repository.SkillsMasterRepository;
+import com.asheef.talentflow.modules.job.specification.SkillsSpecification;
 import lombok.RequiredArgsConstructor;
+import org.springframework.data.domain.Page;
+import org.springframework.data.domain.Pageable;
+import org.springframework.data.jpa.domain.Specification;
 import org.springframework.security.core.context.SecurityContextHolder;
 import org.springframework.stereotype.Service;
+
+import java.util.Set;
 
 @Service
 @RequiredArgsConstructor
@@ -17,6 +25,15 @@ public class SkillsMasterService {
 
     private final SkillsMasterRepository skillsMasterRepository;
     private final LoginUserRepository loginUserRepository;
+
+    private static final Set<String> ALLOWED_SORT_FIELDS = Set.of(
+            "id",
+            "skillName",
+            "skillCode",
+            "category",
+            "createdAt",
+            "updatedAt"
+    );
 
     public SkillResponse createSkill(SkillRequest request) {
 
@@ -40,13 +57,7 @@ public class SkillsMasterService {
 
         SkillsMaster savedSkill = skillsMasterRepository.save(skill);
 
-        return new SkillResponse(
-                savedSkill.getId(),
-                savedSkill.getSkillName(),
-                savedSkill.getSkillCode(),
-                savedSkill.getCategory(),
-                savedSkill.getIsActive()
-        );
+        return mapToResponse(savedSkill);
     }
 
     public SkillResponse getSkillById(Long id) {
@@ -54,13 +65,7 @@ public class SkillsMasterService {
         SkillsMaster skill = skillsMasterRepository.findById(id)
                 .orElseThrow(() -> new IllegalArgumentException("Skill not found"));
 
-        return new SkillResponse(
-                skill.getId(),
-                skill.getSkillName(),
-                skill.getSkillCode(),
-                skill.getCategory(),
-                skill.getIsActive()
-        );
+        return mapToResponse(skill);
     }
 
     public SkillResponse updateSkill(Long id, SkillRequest request) {
@@ -93,13 +98,7 @@ public class SkillsMasterService {
 
         SkillsMaster updatedSkill = skillsMasterRepository.save(skill);
 
-        return new SkillResponse(
-                updatedSkill.getId(),
-                updatedSkill.getSkillName(),
-                updatedSkill.getSkillCode(),
-                updatedSkill.getCategory(),
-                updatedSkill.getIsActive()
-        );
+        return mapToResponse(updatedSkill);
     }
 
     public SkillResponse updateSkillStatus(Long id, Boolean isActive) {
@@ -121,12 +120,33 @@ public class SkillsMasterService {
 
         SkillsMaster updatedSkill = skillsMasterRepository.save(skill);
 
+        return mapToResponse(updatedSkill);
+    }
+
+    public Page<SkillResponse> getAllSkills(SkillsSearchRequest request) {
+
+        Pageable pageable = PaginationUtils.createPageable(
+                request.getPage(),
+                request.getSize(),
+                request.getSortBy(),
+                request.getDirection(),
+                ALLOWED_SORT_FIELDS
+        );
+
+        Specification<SkillsMaster> specification =
+                SkillsSpecification.filterBy(request);
+
+        return skillsMasterRepository.findAll(specification, pageable)
+                .map(this::mapToResponse);
+    }
+
+    private SkillResponse mapToResponse(SkillsMaster skill) {
         return new SkillResponse(
-                updatedSkill.getId(),
-                updatedSkill.getSkillName(),
-                updatedSkill.getSkillCode(),
-                updatedSkill.getCategory(),
-                updatedSkill.getIsActive()
+                skill.getId(),
+                skill.getSkillName(),
+                skill.getSkillCode(),
+                skill.getCategory(),
+                skill.getIsActive()
         );
     }
 }

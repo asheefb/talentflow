@@ -3,9 +3,12 @@ package com.asheef.talentflow.modules.job.controller;
 import com.asheef.talentflow.common.api.ApiResponse;
 import com.asheef.talentflow.modules.job.dto.SkillRequest;
 import com.asheef.talentflow.modules.job.dto.SkillResponse;
+import com.asheef.talentflow.modules.job.dto.SkillsSearchRequest;
 import com.asheef.talentflow.modules.job.service.SkillsMasterService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
+import org.springdoc.core.annotations.ParameterObject;
+import org.springframework.data.domain.Page;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -39,5 +42,12 @@ public class SkillsMasterController {
     @PatchMapping("/{id}/status")
     public ApiResponse<SkillResponse> updateSkillStatus(@PathVariable Long id, @RequestParam Boolean isActive) {
         return ApiResponse.ok(skillsMasterService.updateSkillStatus(id, isActive));
+    }
+
+    @GetMapping
+    public ResponseEntity<ApiResponse<Page<SkillResponse>>> getAllSkills(
+            @ParameterObject @ModelAttribute SkillsSearchRequest request) {
+
+        return ResponseEntity.ok(ApiResponse.ok(skillsMasterService.getAllSkills(request)));
     }
 }
