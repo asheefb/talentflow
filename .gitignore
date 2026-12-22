@@ -34,3 +34,5 @@ build/
 
 # Ignore Api test files
 api-tests/
+
+.env
