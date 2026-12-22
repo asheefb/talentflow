@@ -188,3 +188,91 @@ Redis
                 |
                 v
        Employee Onboarding
+
+## AI Module
+                  HR FRONTEND
+                       |
+                 Generate JD
+                       |
+                       v
+                Spring Security
+                       |
+                 Authentication
+                       |
+                 Authorization
+                       |
+                       v
+                Job Controller
+                       |
+                       v
+                Job Service
+                       |
+               Fetch JD from DB
+                       |
+              Validate HR Input
+                       |
+                       v
+                 AI Service
+                       |
+              Create AI Task
+                       |
+                 Prepare Prompt
+                       |
+                       v
+                 Gemini Client
+                       |
+                  HTTP POST
+                       |
+                       v
+                   GEMINI
+                       |
+                 HTTP Response
+                       |
+              Check HTTP Status
+                       |
+              Check Finish Reason
+                       |
+              Extract Generated JSON
+                       |
+                 Jackson
+                       |
+                DTO Validation
+                       |
+              Business Validation
+                       |
+                       v
+               Persist Results
+                       |
+              Track Token Usage
+                       |
+              Mark Task SUCCESS
+                       |
+                       v
+              Return Suggestions
+                       |
+                       v
+                  HR FRONTEND
+                       |
+             Review Each Section
+                       |
+              Approve Selected Data
+                       |
+                       v
+             Update Job Master Data
+
+
+###
+    GeminiProperties
+        |
+        v
+    GeminiRestClientConfig
+        |
+        | Creates and configures
+        v
+    RestClient Bean
+        |
+        v
+    GeminiApiClient
+        |
+        v
+    Gemini API
