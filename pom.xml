@@ -147,6 +147,12 @@
             <version>5.1.0</version>
             <optional>true</optional>
         </dependency>
+
+        <!-- Client -->
+        <dependency>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-http-client</artifactId>
+        </dependency>
     </dependencies>
 
     <build>
