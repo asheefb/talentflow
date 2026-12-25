@@ -1,4 +1,4 @@
-package com.asheef.talentflow.modules.job.dto;
+package com.asheef.talentflow.modules.job.dto.response;
 
 import com.asheef.talentflow.modules.job.enums.EmploymentType;
 import com.asheef.talentflow.modules.job.enums.JobStatus;

@@ -2,8 +2,8 @@ package com.asheef.talentflow.modules.auth.service;
 
 import com.asheef.talentflow.common.constants.Constant;
 import com.asheef.talentflow.common.constants.RedisConstants;
-import com.asheef.talentflow.modules.auth.dto.CreatedSessionDto;
-import com.asheef.talentflow.modules.auth.dto.SessionDto;
+import com.asheef.talentflow.modules.auth.dto.response.CreatedSessionDto;
+import com.asheef.talentflow.modules.auth.dto.response.SessionDto;
 import com.asheef.talentflow.modules.auth.excpetion.InvalidRefreshTokenException;
 import org.springframework.data.redis.core.HashOperations;
 import org.springframework.data.redis.core.RedisTemplate;

@@ -1,9 +1,10 @@
 package com.asheef.talentflow.modules.auth.controller;
 
-import com.asheef.talentflow.modules.auth.dto.*;
 import com.asheef.talentflow.common.api.ApiResponse;
+import com.asheef.talentflow.modules.auth.dto.request.*;
+import com.asheef.talentflow.modules.auth.dto.response.ActiveSessionResponse;
+import com.asheef.talentflow.modules.auth.dto.response.AuthenticationResponse;
 import com.asheef.talentflow.modules.auth.service.AuthService;
-import com.asheef.talentflow.modules.verification.enums.OtpPurpose;
 import com.asheef.talentflow.modules.verification.service.OtpVerificationService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;

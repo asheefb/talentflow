@@ -1,4 +1,4 @@
-package com.asheef.talentflow.modules.job.dto;
+package com.asheef.talentflow.modules.job.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.Size;

@@ -1,11 +1,9 @@
 package com.asheef.talentflow.modules.auth.service;
 
 import com.asheef.talentflow.common.constants.RedisConstants;
-import com.asheef.talentflow.modules.auth.dto.CreatedSessionDto;
-import com.asheef.talentflow.modules.auth.dto.SessionDto;
+import com.asheef.talentflow.modules.auth.dto.response.CreatedSessionDto;
+import com.asheef.talentflow.modules.auth.dto.response.SessionDto;
 import com.asheef.talentflow.modules.auth.excpetion.InvalidRefreshTokenException;
-import org.jspecify.annotations.NonNull;
-import org.junit.jupiter.api.AfterEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.test.context.SpringBootTest;

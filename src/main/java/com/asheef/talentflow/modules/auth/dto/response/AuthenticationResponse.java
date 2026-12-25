@@ -1,4 +1,4 @@
-package com.asheef.talentflow.modules.auth.dto;
+package com.asheef.talentflow.modules.auth.dto.response;
 
 public record AuthenticationResponse(
         String accessToken,

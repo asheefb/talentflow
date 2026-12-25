@@ -1,6 +1,4 @@
-package com.asheef.talentflow.modules.auth.dto;
-
-import com.asheef.talentflow.modules.verification.enums.OtpPurpose;
+package com.asheef.talentflow.modules.auth.dto.request;
 
 import jakarta.validation.constraints.NotBlank;
 import lombok.Getter;

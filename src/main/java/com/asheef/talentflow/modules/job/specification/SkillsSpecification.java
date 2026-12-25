@@ -1,6 +1,6 @@
 package com.asheef.talentflow.modules.job.specification;
 
-import com.asheef.talentflow.modules.job.dto.SkillsSearchRequest;
+import com.asheef.talentflow.modules.job.dto.request.SkillsSearchRequest;
 import com.asheef.talentflow.modules.job.entity.SkillsMaster;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;

@@ -1,9 +1,9 @@
 package com.asheef.talentflow.modules.job.controller;
 
 import com.asheef.talentflow.common.api.ApiResponse;
-import com.asheef.talentflow.modules.job.dto.JobMasterRequest;
-import com.asheef.talentflow.modules.job.dto.JobMasterResponse;
-import com.asheef.talentflow.modules.job.dto.JobSearchRequest;
+import com.asheef.talentflow.modules.job.dto.request.JobMasterRequest;
+import com.asheef.talentflow.modules.job.dto.response.JobMasterResponse;
+import com.asheef.talentflow.modules.job.dto.request.JobSearchRequest;
 import com.asheef.talentflow.modules.job.enums.JobStatus;
 import com.asheef.talentflow.modules.job.service.JobMasterService;
 import jakarta.validation.Valid;

@@ -1,9 +1,9 @@
 package com.asheef.talentflow.modules.auth.controller;
 
 import com.asheef.talentflow.common.api.ApiResponse;
-import com.asheef.talentflow.modules.auth.dto.AccountActivationRequestDto;
-import com.asheef.talentflow.modules.auth.dto.ApplicantRegistrationRequest;
-import com.asheef.talentflow.modules.auth.dto.AuthenticationResponse;
+import com.asheef.talentflow.modules.auth.dto.request.AccountActivationRequestDto;
+import com.asheef.talentflow.modules.auth.dto.request.ApplicantRegistrationRequest;
+import com.asheef.talentflow.modules.auth.dto.response.AuthenticationResponse;
 import com.asheef.talentflow.modules.auth.service.ApplicantRegistrationService;
 import jakarta.validation.Valid;
 import org.springframework.web.bind.annotation.*;

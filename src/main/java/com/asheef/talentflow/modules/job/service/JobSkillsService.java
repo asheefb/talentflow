@@ -1,7 +1,7 @@
 package com.asheef.talentflow.modules.job.service;
 
-import com.asheef.talentflow.modules.job.dto.JobSkillRequest;
-import com.asheef.talentflow.modules.job.dto.JobSkillResponse;
+import com.asheef.talentflow.modules.job.dto.request.JobSkillRequest;
+import com.asheef.talentflow.modules.job.dto.response.JobSkillResponse;
 import com.asheef.talentflow.modules.job.entity.JobMaster;
 import com.asheef.talentflow.modules.job.entity.JobSkills;
 import com.asheef.talentflow.modules.job.entity.SkillsMaster;

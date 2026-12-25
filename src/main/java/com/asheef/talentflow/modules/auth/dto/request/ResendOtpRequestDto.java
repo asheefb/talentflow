@@ -1,4 +1,4 @@
-package com.asheef.talentflow.modules.auth.dto;
+package com.asheef.talentflow.modules.auth.dto.request;
 
 import com.asheef.talentflow.modules.verification.enums.OtpPurpose;
 import jakarta.validation.constraints.Email;

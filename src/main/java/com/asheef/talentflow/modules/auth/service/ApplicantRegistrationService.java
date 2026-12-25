@@ -1,10 +1,10 @@
 package com.asheef.talentflow.modules.auth.service;
 
 import com.asheef.talentflow.common.enums.Role;
-import com.asheef.talentflow.modules.auth.dto.AccountActivationRequestDto;
-import com.asheef.talentflow.modules.auth.dto.ApplicantRegistrationRequest;
-import com.asheef.talentflow.modules.auth.dto.AuthenticationResponse;
-import com.asheef.talentflow.modules.auth.dto.CreatedSessionDto;
+import com.asheef.talentflow.modules.auth.dto.request.AccountActivationRequestDto;
+import com.asheef.talentflow.modules.auth.dto.request.ApplicantRegistrationRequest;
+import com.asheef.talentflow.modules.auth.dto.response.AuthenticationResponse;
+import com.asheef.talentflow.modules.auth.dto.response.CreatedSessionDto;
 import com.asheef.talentflow.modules.auth.entity.LoginUser;
 import com.asheef.talentflow.modules.auth.repository.LoginUserRepository;
 import com.asheef.talentflow.modules.verification.enums.OtpPurpose;

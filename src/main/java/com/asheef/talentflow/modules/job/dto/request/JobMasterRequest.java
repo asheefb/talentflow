@@ -1,4 +1,4 @@
-package com.asheef.talentflow.modules.job.dto;
+package com.asheef.talentflow.modules.job.dto.request;
 
 import com.asheef.talentflow.modules.job.enums.EmploymentType;
 import jakarta.validation.constraints.NotNull;

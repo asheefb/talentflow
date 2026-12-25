@@ -1,17 +1,14 @@
 package com.asheef.talentflow.modules.job.controller;
 
 import com.asheef.talentflow.common.api.ApiResponse;
-import com.asheef.talentflow.modules.job.dto.RoleRequest;
-import com.asheef.talentflow.modules.job.dto.RoleResponse;
-import com.asheef.talentflow.modules.job.dto.RoleSearchRequest;
+import com.asheef.talentflow.modules.job.dto.request.RoleRequest;
+import com.asheef.talentflow.modules.job.dto.response.RoleResponse;
+import com.asheef.talentflow.modules.job.dto.request.RoleSearchRequest;
 import com.asheef.talentflow.modules.job.service.RoleMasterService;
 import jakarta.validation.Valid;
 
 import org.springdoc.core.annotations.ParameterObject;
 import org.springframework.data.domain.Page;
-import org.springframework.data.domain.Pageable;
-import org.springframework.data.domain.Sort;
-import org.springframework.data.web.PageableDefault;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;

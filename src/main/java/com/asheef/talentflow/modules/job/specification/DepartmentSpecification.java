@@ -1,7 +1,7 @@
 package com.asheef.talentflow.modules.job.specification;
 
 import com.asheef.talentflow.modules.job.entity.DepartmentMaster;
-import com.asheef.talentflow.modules.job.dto.DepartmentSearchRequest;
+import com.asheef.talentflow.modules.job.dto.request.DepartmentSearchRequest;
 import jakarta.persistence.criteria.Predicate;
 import org.springframework.data.jpa.domain.Specification;
 

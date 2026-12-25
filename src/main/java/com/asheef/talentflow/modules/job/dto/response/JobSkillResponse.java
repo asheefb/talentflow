@@ -1,4 +1,4 @@
-package com.asheef.talentflow.modules.job.dto;
+package com.asheef.talentflow.modules.job.dto.response;
 
 import java.math.BigDecimal;
 

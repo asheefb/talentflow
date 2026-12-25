@@ -1,4 +1,4 @@
-package com.asheef.talentflow.modules.auth.dto;
+package com.asheef.talentflow.modules.auth.dto.request;
 
 import lombok.AllArgsConstructor;
 import lombok.Getter;

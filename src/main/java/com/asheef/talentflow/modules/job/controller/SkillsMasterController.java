@@ -1,9 +1,9 @@
 package com.asheef.talentflow.modules.job.controller;
 
 import com.asheef.talentflow.common.api.ApiResponse;
-import com.asheef.talentflow.modules.job.dto.SkillRequest;
-import com.asheef.talentflow.modules.job.dto.SkillResponse;
-import com.asheef.talentflow.modules.job.dto.SkillsSearchRequest;
+import com.asheef.talentflow.modules.job.dto.request.SkillRequest;
+import com.asheef.talentflow.modules.job.dto.response.SkillResponse;
+import com.asheef.talentflow.modules.job.dto.request.SkillsSearchRequest;
 import com.asheef.talentflow.modules.job.service.SkillsMasterService;
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;

@@ -1,9 +1,9 @@
 package com.asheef.talentflow.modules.job.controller;
 
 import com.asheef.talentflow.common.api.ApiResponse;
-import com.asheef.talentflow.modules.job.dto.DepartmentRequest;
-import com.asheef.talentflow.modules.job.dto.DepartmentResponse;
-import com.asheef.talentflow.modules.job.dto.DepartmentSearchRequest;
+import com.asheef.talentflow.modules.job.dto.request.DepartmentRequest;
+import com.asheef.talentflow.modules.job.dto.response.DepartmentResponse;
+import com.asheef.talentflow.modules.job.dto.request.DepartmentSearchRequest;
 import com.asheef.talentflow.modules.job.service.DepartmentMasterService;
 import jakarta.validation.Valid;
 import org.springdoc.core.annotations.ParameterObject;
