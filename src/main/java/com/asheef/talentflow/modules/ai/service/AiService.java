@@ -12,6 +12,7 @@ import com.asheef.talentflow.modules.ai.repository.AiConversationRepository;
 import com.asheef.talentflow.modules.auth.entity.LoginUser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
@@ -28,6 +29,7 @@ public class AiService {
         return geminiApiClient.generateContent(request);
     }
 
+    @Transactional
     public AiConversation getOrCreateConversation(LoginUser loginUser, AiReferenceType referenceType, Long referenceId) {
         Optional<AiConversation> conversation =
                 aiConversationRepository.findByUser_IdAndReferenceTypeAndReferenceId(
@@ -41,6 +43,7 @@ public class AiService {
         return conversation.get();
     }
 
+    @Transactional(readOnly = true)
     public List<AiConversationMessage> getConversationHistory(Long conversationId, Long userId) {
 
         AiConversation conversation = aiConversationRepository.findById(conversationId)
@@ -49,11 +52,10 @@ public class AiService {
         if (!conversation.getUser().getId().equals(userId)) {
             throw new IllegalArgumentException("You are not authorized to access this conversation");
         }
-        return aiConversationMessageRepository
-                .findByConversation_IdOrderByCreatedAtAsc(conversationId);
+        return aiConversationMessageRepository.findByConversation_IdOrderByCreatedAtAsc(conversationId);
     }
 
-
+    @Transactional
     public AiConversationMessage saveUserMessage(Long conversationId, Long userId, String messageContent) {
 
         AiConversation conversation = validateConversation(conversationId, userId);
@@ -65,6 +67,7 @@ public class AiService {
         return aiConversationMessageRepository.save(message);
     }
 
+    @Transactional
     public AiConversationMessage saveAssistantMessage(Long conversationId, Long userId, String messageContent) {
         AiConversation conversation = validateConversation(conversationId, userId);
 
