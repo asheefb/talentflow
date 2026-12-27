@@ -22,7 +22,7 @@ public class GeminiRestClientConfig {
     public RestClient restClient() {
         HttpClientSettings clientSettings = HttpClientSettings.defaults()
                 .withConnectTimeout(Duration.ofSeconds(5))
-                .withReadTimeout(Duration.ofSeconds(90));
+                .withReadTimeout(Duration.ofSeconds(300));
 
         ClientHttpRequestFactory requestFactory =
                 ClientHttpRequestFactoryBuilder.detect().build(clientSettings);
@@ -31,6 +31,7 @@ public class GeminiRestClientConfig {
                 .baseUrl(geminiProperties.baseUrl())
                 .defaultHeader("x-goog-api-key", geminiProperties.apiKey())
                 .defaultHeader("Content-Type", "application/json")
+//                .defaultHeader("Api-Revision", "2026-05-20")
                 .defaultHeader("Accept", "application/json")
                 .requestFactory(requestFactory)
                 .build();
