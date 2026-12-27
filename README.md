@@ -276,3 +276,65 @@ Redis
         |
         v
     Gemini API
+
+
+###
+                 HR / React UI
+                       |
+                       | Job ID + User Message
+                       v
+                  AiController
+                       |
+                       v
+                    AiService
+                       |
+              Authenticate HR
+                       |
+              Authorize Job Access
+                       |
+                       v
+              Fetch Job Information
+                       |
+             +---------+----------+
+             |         |          |
+           Role    Department   Experience
+             |         |          |
+             +---------+----------+
+                       |
+                  Job Skills
+                       |
+                       v
+                Input Normalizer
+                       |
+              Validate HR Instructions
+                       |
+                       v
+                 Prompt Builder
+                       |
+              +--------+--------+
+              |                 |
+          System Prompt      User Prompt
+              |                 |
+              +--------+--------+
+                       |
+                       v
+                 Gemini API
+                       |
+                       v
+               Parse AI Response
+                       |
+               Validate JSON/Data
+                       |
+                       v
+               Map to TalentFlow DTO
+                       |
+                       v
+                  React UI
+                       |
+                       v
+                HR Reviews Results
+                       |
+                HR Edits / Approves
+                       |
+                       v
+                 Save Approved JD

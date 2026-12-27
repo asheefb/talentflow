@@ -1,7 +1,11 @@
 package com.asheef.talentflow.modules.ai.service;
 
 import com.asheef.talentflow.modules.ai.client.GeminiApiClient;
+import com.asheef.talentflow.modules.ai.config.GeminiProperties;
+import com.asheef.talentflow.modules.ai.dto.request.AiChatRequest;
 import com.asheef.talentflow.modules.ai.dto.request.GeminiRequest;
+import com.asheef.talentflow.modules.ai.dto.response.AiChatResponse;
+import com.asheef.talentflow.modules.ai.dto.response.client.InteractionContent;
 import com.asheef.talentflow.modules.ai.dto.response.client.InteractionResponse;
 import com.asheef.talentflow.modules.ai.entity.AiConversation;
 import com.asheef.talentflow.modules.ai.entity.AiConversationMessage;
@@ -15,7 +19,9 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
+import java.util.Objects;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 @Service
 @RequiredArgsConstructor
@@ -24,9 +30,32 @@ public class AiService {
     private final GeminiApiClient geminiApiClient;
     private final AiConversationRepository aiConversationRepository;
     private final AiConversationMessageRepository aiConversationMessageRepository;
+    private final GeminiProperties geminiProperties;
 
     public InteractionResponse testGemini(GeminiRequest request) {
         return geminiApiClient.generateContent(request);
+    }
+
+    public AiChatResponse chat(AiChatRequest request) {
+
+        GeminiRequest geminiRequest = new GeminiRequest(geminiProperties.model(), request.message());
+
+        InteractionResponse response = geminiApiClient.generateContent(geminiRequest);
+
+        String generatedText = response.steps().stream()
+                .filter(step -> "model_output".equals(step.type()))
+                .filter(step -> step.content() != null)
+                .flatMap(step -> step.content().stream())
+                .filter(content -> "text".equals(content.type()))
+                .map(InteractionContent::text)
+                .filter(Objects::nonNull)
+                .collect(Collectors.joining("\n"));
+
+        if (generatedText.isBlank()) {
+            throw new IllegalStateException("AI returned an empty response");
+        }
+
+        return new AiChatResponse(AiMessageRole.ASSISTANT, generatedText);
     }
 
     @Transactional
