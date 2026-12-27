@@ -5,6 +5,7 @@ import com.asheef.talentflow.modules.ai.dto.request.GeminiRequest;
 import com.asheef.talentflow.modules.ai.dto.response.client.InteractionResponse;
 import com.asheef.talentflow.modules.ai.entity.AiConversation;
 import com.asheef.talentflow.modules.ai.entity.AiConversationMessage;
+import com.asheef.talentflow.modules.ai.enums.AiMessageRole;
 import com.asheef.talentflow.modules.ai.enums.AiReferenceType;
 import com.asheef.talentflow.modules.ai.repository.AiConversationMessageRepository;
 import com.asheef.talentflow.modules.ai.repository.AiConversationRepository;
@@ -48,8 +49,40 @@ public class AiService {
         if (!conversation.getUser().getId().equals(userId)) {
             throw new IllegalArgumentException("You are not authorized to access this conversation");
         }
-
         return aiConversationMessageRepository
                 .findByConversation_IdOrderByCreatedAtAsc(conversationId);
+    }
+
+
+    public AiConversationMessage saveUserMessage(Long conversationId, Long userId, String messageContent) {
+
+        AiConversation conversation = validateConversation(conversationId, userId);
+
+        AiConversationMessage message = new AiConversationMessage();
+        message.setConversation(conversation);
+        message.setRole(AiMessageRole.USER);
+        message.setMessage(messageContent);
+        return aiConversationMessageRepository.save(message);
+    }
+
+    public AiConversationMessage saveAssistantMessage(Long conversationId, Long userId, String messageContent) {
+        AiConversation conversation = validateConversation(conversationId, userId);
+
+        AiConversationMessage message = new AiConversationMessage();
+        message.setConversation(conversation);
+        message.setRole(AiMessageRole.ASSISTANT);
+        message.setMessage(messageContent);
+        return aiConversationMessageRepository.save(message);
+    }
+
+    private AiConversation validateConversation(Long conversationId, Long userId) {
+        AiConversation conversation = aiConversationRepository.findById(conversationId)
+                .orElseThrow(() -> new IllegalArgumentException("Conversation not found"));
+
+        if (!conversation.getUser().getId().equals(userId)) {
+            throw new IllegalArgumentException("You are not authorized to access this conversation");
+        }
+
+        return conversation;
     }
 }
