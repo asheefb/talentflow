@@ -44,4 +44,10 @@ public class AiConversation {
 
     @Column(name = "updated_at", insertable = false, updatable = false)
     private LocalDateTime updatedAt;
+
+    public AiConversation(LoginUser user, AiReferenceType referenceType, Long referenceId) {
+        this.user = user;
+        this.referenceType = referenceType;
+        this.referenceId = referenceId;
+    }
 }

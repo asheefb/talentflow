@@ -3,16 +3,53 @@ package com.asheef.talentflow.modules.ai.service;
 import com.asheef.talentflow.modules.ai.client.GeminiApiClient;
 import com.asheef.talentflow.modules.ai.dto.request.GeminiRequest;
 import com.asheef.talentflow.modules.ai.dto.response.client.InteractionResponse;
+import com.asheef.talentflow.modules.ai.entity.AiConversation;
+import com.asheef.talentflow.modules.ai.entity.AiConversationMessage;
+import com.asheef.talentflow.modules.ai.enums.AiReferenceType;
+import com.asheef.talentflow.modules.ai.repository.AiConversationMessageRepository;
+import com.asheef.talentflow.modules.ai.repository.AiConversationRepository;
+import com.asheef.talentflow.modules.auth.entity.LoginUser;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
+
+import java.util.List;
+import java.util.Optional;
 
 @Service
 @RequiredArgsConstructor
 public class AiService {
 
     private final GeminiApiClient geminiApiClient;
+    private final AiConversationRepository aiConversationRepository;
+    private final AiConversationMessageRepository aiConversationMessageRepository;
 
     public InteractionResponse testGemini(GeminiRequest request) {
         return geminiApiClient.generateContent(request);
+    }
+
+    public AiConversation getOrCreateConversation(LoginUser loginUser, AiReferenceType referenceType, Long referenceId) {
+        Optional<AiConversation> conversation =
+                aiConversationRepository.findByUser_IdAndReferenceTypeAndReferenceId(
+                        loginUser.getId(), referenceType, referenceId);
+
+        if (conversation.isEmpty()) {
+            AiConversation aiConversation = new AiConversation(loginUser, referenceType, referenceId);
+            aiConversationRepository.save(aiConversation);
+            return aiConversation;
+        }
+        return conversation.get();
+    }
+
+    public List<AiConversationMessage> getConversationHistory(Long conversationId, Long userId) {
+
+        AiConversation conversation = aiConversationRepository.findById(conversationId)
+                .orElseThrow(() -> new IllegalArgumentException("Conversation not found"));
+
+        if (!conversation.getUser().getId().equals(userId)) {
+            throw new IllegalArgumentException("You are not authorized to access this conversation");
+        }
+
+        return aiConversationMessageRepository
+                .findByConversation_IdOrderByCreatedAtAsc(conversationId);
     }
 }
