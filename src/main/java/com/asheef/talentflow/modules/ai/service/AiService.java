@@ -5,10 +5,12 @@ import com.asheef.talentflow.modules.ai.config.GeminiProperties;
 import com.asheef.talentflow.modules.ai.dto.request.AiChatRequest;
 import com.asheef.talentflow.modules.ai.dto.request.GeminiRequest;
 import com.asheef.talentflow.modules.ai.dto.response.AiChatResponse;
+import com.asheef.talentflow.modules.ai.dto.response.AiGenerationFieldResponse;
 import com.asheef.talentflow.modules.ai.dto.response.client.InteractionContent;
 import com.asheef.talentflow.modules.ai.dto.response.client.InteractionResponse;
 import com.asheef.talentflow.modules.ai.entity.AiConversation;
 import com.asheef.talentflow.modules.ai.entity.AiConversationMessage;
+import com.asheef.talentflow.modules.ai.enums.AiGenerationField;
 import com.asheef.talentflow.modules.ai.enums.AiMessageRole;
 import com.asheef.talentflow.modules.ai.enums.AiReferenceType;
 import com.asheef.talentflow.modules.ai.repository.AiConversationMessageRepository;
@@ -18,6 +20,7 @@ import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import java.util.Arrays;
 import java.util.List;
 import java.util.Objects;
 import java.util.Optional;
@@ -116,5 +119,11 @@ public class AiService {
         }
 
         return conversation;
+    }
+
+    public List<AiGenerationFieldResponse> getGenerationAiLabels() {
+        return Arrays.stream(AiGenerationField.values())
+                .map(field -> new AiGenerationFieldResponse(field.name(), field.getLabel()))
+                .toList();
     }
 }

@@ -35,13 +35,9 @@ public class AiController {
     }
 
     @GetMapping("/generation-labels")
-    public ResponseEntity<ApiResponse<List<AiGenerationFieldResponse>>> getGenerationAiLables() {
+    public ResponseEntity<ApiResponse<List<AiGenerationFieldResponse>>> getGenerationAiLabels() {
 
-        List<AiGenerationFieldResponse> fields = Arrays.stream(AiGenerationField.values())
-                .map(field -> new AiGenerationFieldResponse(field.name(), field.getLabel()))
-                .toList();
-
-        return ResponseEntity.ok(ApiResponse.ok(fields));
+        return ResponseEntity.ok(ApiResponse.ok(aiService.getGenerationAiLabels()));
     }
 
 }
