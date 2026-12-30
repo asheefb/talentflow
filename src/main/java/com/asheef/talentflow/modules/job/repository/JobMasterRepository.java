@@ -3,6 +3,7 @@ package com.asheef.talentflow.modules.job.repository;
 import com.asheef.talentflow.modules.ai.projection.JobAiContextProjection;
 import com.asheef.talentflow.modules.job.entity.JobMaster;
 import com.asheef.talentflow.modules.job.enums.JobStatus;
+import io.lettuce.core.dynamic.annotation.Param;
 import org.springframework.data.jpa.repository.JpaRepository;
 import org.springframework.data.jpa.repository.JpaSpecificationExecutor;
 import org.springframework.data.jpa.repository.Query;
@@ -21,20 +22,20 @@ public interface JobMasterRepository extends JpaRepository<JobMaster, Long>,
 
     @Query("""
             SELECT
-                jd.id as jobId,
-                role.roleName as roleName,
-                dep.departmentName as departmentName,
-                jd.experienceMin as experienceMin,
-                jd.experienceMax as experienceMax,
-                jd.employmentType as employmentType,
-                jd.location as location,
-                jd.description as description,
-                jd.responsibilities as responsibilities,
-                jd.requirements as requirements
+                jd.id AS jobId,
+                role.roleName AS roleName,
+                dep.departmentName AS departmentName,
+                jd.experienceMin AS experienceMin,
+                jd.experienceMax AS experienceMax,
+                jd.employmentType AS employmentType,
+                jd.location AS location,
+                jd.description AS description,
+                jd.responsibilities AS responsibilities,
+                jd.requirements AS requirements
             FROM JobMaster jd
-            JOIN RoleMaster role on role.id = jd.role_id
-            INNER JOIN DepartmentMaster dep on dep.id = jd.department_id
-            WHERE jd.id =:jonId
+            JOIN jd.role role
+            JOIN jd.department dep
+            WHERE jd.id = :jobId
             """)
-    Optional<JobAiContextProjection> findJobDetailsById(Long jobId);
+    Optional<JobAiContextProjection> findJobDetailsById(@Param("jobId") Long jobId);
 }

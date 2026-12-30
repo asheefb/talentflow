@@ -3,8 +3,10 @@ package com.asheef.talentflow.modules.ai.controller;
 import com.asheef.talentflow.common.api.ApiResponse;
 import com.asheef.talentflow.modules.ai.dto.request.AiChatRequest;
 import com.asheef.talentflow.modules.ai.dto.request.GeminiRequest;
+import com.asheef.talentflow.modules.ai.dto.request.JdGenerationRequest;
 import com.asheef.talentflow.modules.ai.dto.response.AiChatResponse;
 import com.asheef.talentflow.modules.ai.dto.response.AiGenerationFieldResponse;
+import com.asheef.talentflow.modules.ai.dto.response.JdGenerationResponse;
 import com.asheef.talentflow.modules.ai.dto.response.client.InteractionResponse;
 import com.asheef.talentflow.modules.ai.enums.AiGenerationField;
 import com.asheef.talentflow.modules.ai.service.AiService;
@@ -40,4 +42,8 @@ public class AiController {
         return ResponseEntity.ok(ApiResponse.ok(aiService.getGenerationAiLabels()));
     }
 
+    @PostMapping("jobs/{jobId}/generate-jd")
+    public ApiResponse<JdGenerationResponse> generateJd(@PathVariable Long jobId, @RequestBody @Valid JdGenerationRequest request) {
+        return ApiResponse.ok(aiService.generateJd(jobId,request));
+    }
 }

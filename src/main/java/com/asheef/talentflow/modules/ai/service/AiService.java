@@ -4,8 +4,10 @@ import com.asheef.talentflow.modules.ai.client.GeminiApiClient;
 import com.asheef.talentflow.modules.ai.config.GeminiProperties;
 import com.asheef.talentflow.modules.ai.dto.request.AiChatRequest;
 import com.asheef.talentflow.modules.ai.dto.request.GeminiRequest;
+import com.asheef.talentflow.modules.ai.dto.request.JdGenerationRequest;
 import com.asheef.talentflow.modules.ai.dto.response.AiChatResponse;
 import com.asheef.talentflow.modules.ai.dto.response.AiGenerationFieldResponse;
+import com.asheef.talentflow.modules.ai.dto.response.JdGenerationResponse;
 import com.asheef.talentflow.modules.ai.dto.response.client.InteractionContent;
 import com.asheef.talentflow.modules.ai.dto.response.client.InteractionResponse;
 import com.asheef.talentflow.modules.ai.entity.AiConversation;
@@ -16,14 +18,13 @@ import com.asheef.talentflow.modules.ai.enums.AiReferenceType;
 import com.asheef.talentflow.modules.ai.repository.AiConversationMessageRepository;
 import com.asheef.talentflow.modules.ai.repository.AiConversationRepository;
 import com.asheef.talentflow.modules.auth.entity.LoginUser;
+import com.asheef.talentflow.modules.job.repository.JobMasterRepository;
+import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
-import java.util.Arrays;
-import java.util.List;
-import java.util.Objects;
-import java.util.Optional;
+import java.util.*;
 import java.util.stream.Collectors;
 
 @Service
@@ -34,6 +35,7 @@ public class AiService {
     private final AiConversationRepository aiConversationRepository;
     private final AiConversationMessageRepository aiConversationMessageRepository;
     private final GeminiProperties geminiProperties;
+    private final JobMasterRepository jobMasterRepository;
 
     public InteractionResponse testGemini(GeminiRequest request) {
         return geminiApiClient.generateContent(request);
@@ -125,5 +127,16 @@ public class AiService {
         return Arrays.stream(AiGenerationField.values())
                 .map(field -> new AiGenerationFieldResponse(field.name(), field.getLabel()))
                 .toList();
+    }
+
+    public JdGenerationResponse generateJd(Long jobId, JdGenerationRequest request) {
+
+        if (!jobMasterRepository.existsById(jobId)) {
+            throw new NoSuchElementException("Invalid Job Id");
+        }
+
+
+
+        return null;
     }
 }
